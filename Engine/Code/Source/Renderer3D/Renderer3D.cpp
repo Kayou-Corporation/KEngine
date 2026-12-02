@@ -18,7 +18,7 @@ Renderer3D::Renderer3D(uint32_t frameInFlight)
     : m_frameInFlight(frameInFlight)
 {
     // Create Shader Data Table Object
-    shaderDataTable = Core::MakeUnique<SceneShadersDataTable>();
+    shaderDataTable = Core::MakeUnique<ShadersDataTable>();
 
     //CreateSyncronisationObjects();
 }

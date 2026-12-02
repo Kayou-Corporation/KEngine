@@ -1,15 +1,16 @@
-﻿#include "SceneShadersDataTable.hpp"
+﻿#include "ShadersDataTable.hpp"
 
 #include "KEngine.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
-    SceneShadersDataTable::SceneShadersDataTable()
+
+ShadersDataTable::ShadersDataTable()
 {
     m_shaderEntries.reserve(50);
     m_currentID = 0;
 }
 
-void SceneShadersDataTable::AddShaderEntry(const ShaderEntry& entry, bool instantLoad)
+void ShadersDataTable::AddShaderEntry(const ShaderEntry& entry, bool instantLoad)
 {
     m_shaderEntries.push_back(entry);
     m_shaderNameToPos[entry.shaderName] = m_shaderEntries.size() - 1;
@@ -23,14 +24,14 @@ void SceneShadersDataTable::AddShaderEntry(const ShaderEntry& entry, bool instan
 
 }
 
-void SceneShadersDataTable::RemoveAllShaderEntries()
+void ShadersDataTable::RemoveAllShaderEntries()
 {
     m_shaderEntries.clear();
     m_shaderNameToPos.clear();
     m_currentID = 0;
 }
 
-ShaderBindingData SceneShadersDataTable::GetShaderBindingData(const std::string &shaderName)
+ShaderBindingData ShadersDataTable::GetShaderBindingData(const std::string &shaderName)
 {
     if (m_shaderNameToPos.find(shaderName) == m_shaderNameToPos.end())
     {
@@ -74,13 +75,13 @@ ShaderBindingData SceneShadersDataTable::GetShaderBindingData(const std::string 
     return data;
 }
 
-uint32_t SceneShadersDataTable::GetNextShaderID()
+uint32_t ShadersDataTable::GetNextShaderID()
 {
     m_currentID++;
     return m_currentID--;
 }
 
-void SceneShadersDataTable::LoadShaderBindingData(const ShaderEntry &entry)
+void ShadersDataTable::LoadShaderBindingData(const ShaderEntry &entry)
 {
     Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
 

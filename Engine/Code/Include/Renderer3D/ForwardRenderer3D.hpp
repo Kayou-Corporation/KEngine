@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "Renderer3D.hpp"
-#include "SceneShadersDataTable.hpp"
+#include "ShadersDataTable.hpp"
 BEGIN_NAMESPACE_3DRENDERER
 
 class ForwardRenderer3D : public Renderer3D

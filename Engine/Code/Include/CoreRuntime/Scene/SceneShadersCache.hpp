@@ -1,15 +1,16 @@
 ﻿#pragma once
 
 #include <string>
-#include <unordered_map>
 #include <vector>
 
-#include "Renderer3DModule.hpp"
+#include "CoreRuntimeModule.hpp"
+
 #include "RHI/API/DescriptorSet.hpp"
 #include "RHI/API/DescriptorSetArray.hpp"
 
-BEGIN_NAMESPACE_3DRENDERER
-    enum CacheType
+BEGIN_NAMESPACE_CORERUNTIME
+
+enum CacheType
 {
     DescriptorSet,
     DescriptorSetArray,
@@ -52,4 +53,4 @@ private:
     std::vector<ShaderCache> m_cache;
 };
 
-END_NAMESPACE_3DRENDERER
+END_NAMESPACE_CORERUNTIME

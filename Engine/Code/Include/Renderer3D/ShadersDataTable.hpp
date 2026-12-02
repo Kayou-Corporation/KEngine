@@ -29,11 +29,11 @@ struct ShaderBindingData
 	bool hasBeenLoaded = false;
 };
 
-class SceneShadersDataTable
+class ShadersDataTable
 {
 public:
-	SceneShadersDataTable();
-	~SceneShadersDataTable() = default;
+	ShadersDataTable();
+	~ShadersDataTable() = default;
 
 	void AddShaderEntry(const ShaderEntry& entry, bool instantLoad);
 	void RemoveAllShaderEntries();

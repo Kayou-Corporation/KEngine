@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "GraphicPass.hpp"
-#include "SceneShadersDataTable.hpp"
+#include "ShadersDataTable.hpp"
 #include "Memory/KUniquePtr.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
@@ -131,7 +131,7 @@ protected:
     Core::SemaphoreHandle m_frameTimelineSemaphore;
 
     // Shader table
-    Core::KUniquePtr<SceneShadersDataTable> shaderDataTable;
+    Core::KUniquePtr<ShadersDataTable> shaderDataTable;
 
     // Current draw info :
     Core::ImageHandle m_currentDepthTarget;
