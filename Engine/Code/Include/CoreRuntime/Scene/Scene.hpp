@@ -1,12 +1,36 @@
 ﻿#pragma once
 
+#include <vector>
+
 #include "CoreRuntimeModule.hpp"
+
+#include "Memory/KSharedPtr.hpp"
+#include "glm/glm.hpp"
+
+#include "CoreObject/StaticMesh.hpp"
+#include "CoreObject/Texture2D.hpp"
 
 BEGIN_NAMESPACE_CORERUNTIME
 
+struct Temporary_StaticMeshModel
+{
+    glm::mat4 model;
+    glm::mat4 normal;
+};
+
 class Scene
 {
+public:
+    Scene() = default;
+    ~Scene() = default;
 
+    void Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture);
+
+private:
+    /// Temporary :
+    std::vector<Temporary_StaticMeshModel> m_staticMeshModels;
+    std::vector<Core::KSharedPtr<CoreObject::StaticMesh>> m_staticMeshes;
+    std::vector<Core::KSharedPtr<CoreObject::Texture2D>> m_staticMeshesTextures;
 };
 
 END_NAMESPACE_CORERUNTIME

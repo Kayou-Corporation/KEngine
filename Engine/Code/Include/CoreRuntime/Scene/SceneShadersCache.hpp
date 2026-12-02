@@ -10,6 +10,8 @@
 
 BEGIN_NAMESPACE_CORERUNTIME
 
+class Scene;
+
 enum CacheType
 {
     DescriptorSet,
@@ -48,6 +50,10 @@ struct ShaderCache
 class SceneShadersCache
 {
 public:
+    SceneShadersCache() = default;
+    ~SceneShadersCache() = default;
+
+    void BuildSceneCache(Core::KSharedPtr<Scene> scene);
 
 private:
     std::vector<ShaderCache> m_cache;
