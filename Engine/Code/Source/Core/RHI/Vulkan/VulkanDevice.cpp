@@ -502,6 +502,7 @@ ShaderHandle VulkanDevice::CreateShader(const std::string& file, const ShaderSta
 	createInfo.codeSize = size;
 	createInfo.pCode = reinterpret_cast<const uint32_t*>(bin.spirv.data());
 
+	shader->SetShaderName(file);
 	shader->SetModule(VK_CHECK_RESULT(m_handle.createShaderModule(createInfo), "Failed to create shader module"));
 	shader->SetShaderStage(sStage);
 	shader->SetDescriptors(bin.descriptors);
@@ -1642,6 +1643,7 @@ GraphicsPipelineHandle VulkanDevice::CreateGraphicsPipeline(const GraphicsPipeli
 	const vk::GraphicsPipelineCreateInfo createInfo = RHIVulkanPipeline->GetVulkanGraphicsCreateInfo(RHIVulkanGraphicsPipelineCreateInfo);
 	const vk::Pipeline pipeline = VK_CHECK_RESULT(m_handle.createGraphicsPipeline(nullptr, createInfo), "Failed to create graphics pipeline");
 	RHIVulkanPipeline->SetHandle(pipeline);
+	RHIVulkanPipeline->SetSpecs(RHISpecs);
 
 	return RHIVulkanPipeline;
 }

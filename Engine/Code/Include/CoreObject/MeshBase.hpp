@@ -8,7 +8,8 @@
 #include "RHI/API/Buffer.hpp"
 
 BEGIN_NAMESPACE_COREOBJECT
-    // TODO : Maybe move this struct to the Core ?
+
+// TODO : Maybe move this struct to the Core ?
 struct Vertex
 {
     glm::vec3 pos;

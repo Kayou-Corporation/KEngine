@@ -9,9 +9,10 @@
 #include <vector>
 
 #include "GraphicPass.hpp"
+#include "SceneShadersDataTable.hpp"
+#include "Memory/KUniquePtr.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
-
 #define GLOBALDESCRIPTOR_FRAME_NAME "frameData"
 #define GLOBALDESCRIPTOR_DRAW_NAME "drawData"
 
@@ -23,10 +24,11 @@ enum DrawCommandFlag : uint32_t
 {
     ColorPass = 0,
     ShadowPass = 1 << 0,
-    LightingPass = 1 << 1
+    LightingPass = 1 << 1,
+    PostProcess = 1 << 2
 };
 
-enum DrawCommandType
+enum DrawCommandOpacity
 {
     Opaque,
     Transparent
@@ -38,16 +40,60 @@ enum RenderingType
     Lit
 };
 
-struct DrawCommand
+struct SceneRenderTargets
 {
-    // Which pass it's draw on
-    DrawCommandFlag passFlags;
-    DrawCommandType type;
-    RenderingType renderingType;
+    Core::ImageHandle colorTarget;
+    Core::ImageHandle depthTarget;
 
-    uint32_t modelID;
-    uint32_t textureID;
-    uint32_t samplerID;
+    // Might want to add more info ?
+};
+
+struct TextureIDs
+{
+    uint32_t colorID = 0;
+
+    uint32_t normalID = 0;
+    uint32_t metallicID = 0;
+    uint32_t roughnessID = 0;
+    uint32_t AmbiantOcclusionID = 0;
+
+    uint32_t samplerID = 0;
+
+    bool useColorTexture = true;
+    bool useNormalTexture = true;
+    bool useMetallicTexture = true;
+    bool useRoughnessTexture = true;
+    bool useAmbiantOcclusionTexture = true;
+};
+
+struct MeshDrawCommand
+{
+    // Actual mesh buffer
+    //BufferResourceRef vertexBuffer;
+    //BufferResourceRef indexBuffer;
+
+    // CullMode
+    Core::CullMode cullMode;
+
+    // Images formats
+    Core::Format colorFormat;
+    Core::Format depthFormat;
+
+    // Depth test
+    bool depthTest;
+    bool depthWrite;
+    Core::CompareOp depthCompareOp;
+
+    // Mesh Constant
+    uint32_t modelID = 0;
+    TextureIDs texturesIDs;
+
+    // Draw resolve info
+    DrawCommandOpacity opacityType;
+    RenderingType renderingType;
+    DrawCommandFlag flag;
+
+    std::vector<std::string> shaders;
 };
 
 class Renderer3D
@@ -60,36 +106,22 @@ public:
     virtual void SetupRenderer() = 0;
     virtual void CleanupRenderer() = 0;
 
-    // Public interface for the renderer
-    void PushDrawCommand(const DrawCommand& command) {m_unResolvedDrawCommands.push_back(command);}
-    void Draw();
+    // Some functions to prepare draw
 
+    // Actual draw functions
+    void Draw(const SceneRenderTargets& renderTargets);
 
 protected:
-    // Base object creation
-    Renderer3D(Core::SwapchainHandle targetSwapchain);
+    // Protected constructor
+    Renderer3D(uint32_t frameInFlight);
 
-    // Create / Destroy syncronisation
-    void CreateSyncronisationObjects();
-    void DestroySyncronisationObjects();
-
-    // Create / Destroy layouts
-    void CreateGlobalLayouts();
-    void DestroyGlobalLayouts();
-
-     // Create / Destroy Descriptors
-    void CreateGlobalRessourcesDescriptors();
-    void DestroyGlobalRessourcesDescriptors();
-    void CreateGlobalRessourcesDescriptorType(const std::vector<Core::DescriptorSetLayoutHandle>& layouts, bool array);
-
-    void ExecuteGraphicPass(GraphicPass& pass, uint32_t imageIndex);
     // !!!! Must implement this in override
+    virtual void CreateShaderTable() = 0;
+    virtual void DestroyShaderTable() = 0;
     virtual void ResolveRessources() = 0;
+
 protected:
-    // Target & info :
-    Core::SwapchainHandle m_targetSwapchain;
-    std::vector<Core::ImageHandle> m_renderTargetImages;
-    Core::ImageHandle m_renderTargetDepthImages;
+    // Info :
     uint64_t m_frameInFlight;
 
     // Syncro :
@@ -98,25 +130,31 @@ protected:
     std::vector<Core::SemaphoreHandle> m_renderFinishedSemaphores;
     Core::SemaphoreHandle m_frameTimelineSemaphore;
 
-    // Global ressources Description :
-    Core::ShaderHandle m_globalLayoutShader;
-    std::vector<Core::DescriptorSetLayoutHandle> m_globalLayoutDescriptorSets;
-    Core::PushConstantLayoutHandle m_globalLayoutPushConstants;
-    Core::PipelineLayoutHandle m_globalLayout;
+    // Shader table
+    Core::KUniquePtr<SceneShadersDataTable> shaderDataTable;
 
-    // Global resources binding reference :
-    // For boundless descriptor
-    std::vector<Core::DescriptorSetArrayHandle> m_globalDescriptorSetsArray;
-    std::vector<Core::DescriptorPoolHandle> m_globalDescriptorSetsArrayPool;
-    // For classic descriptor
-    std::vector<Core::DescriptorSetHandle> m_globalDescriptorSets;
-    Core::DescriptorPoolHandle m_globalDescriptorSetsPool;
-
-    // Graphic passes
-    std::vector<GraphicPass> m_graphicPasses;
-
-    // Unresolved resources
-    std::vector<DrawCommand> m_unResolvedDrawCommands;
+    // Current draw info :
+    Core::ImageHandle m_currentDepthTarget;
+    Core::ImageHandle m_currentColorTarget;
 };
+
+//struct BufferResourceRef
+//{
+//    // ID (Or Hash ?) :
+//
+//
+//
+//    // offset of buffer to bind
+//    uint32_t bufferOffset = 0;
+//
+//    // buffer range to bind (from offset)
+//    uint32_t bufferRange = 0;
+//
+//    // Whole buffer size
+//    uint32_t bufferSize = 0;
+//};
+//
+//
+//
 
 END_NAMESPACE_3DRENDERER

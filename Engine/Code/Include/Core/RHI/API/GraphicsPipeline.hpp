@@ -51,6 +51,11 @@ struct GraphicsPipelineSpecs
 class GraphicsPipeline : public Pipeline
 {
 public:
+
+	void SetSpecs(const GraphicsPipelineSpecs& specs) { m_specs = specs; }
+	const GraphicsPipelineSpecs& GetSpecs() const { return m_specs; }
+protected:
+	Core::GraphicsPipelineSpecs m_specs;
 };
 
 END_NAMESPACE_CORE

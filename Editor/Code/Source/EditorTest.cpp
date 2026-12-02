@@ -1,0 +1,126 @@
+﻿#include "EditorTest.hpp"
+
+#include "Engine/KEngine.hpp"
+#include "RHI/API/Image.hpp"
+
+BEGIN_NAMESPACE_KAYOU
+    void EditorTest::Init()
+{
+    /*
+     *  -------- ENGINE INIT
+     */
+    Core::KEngineSpecs engineSpecs;
+    engineSpecs.windowAPI = WindowNamespace::WindowAPI::SDL;
+    engineSpecs.windowWidth = 720;
+    engineSpecs.windowHeight = 480;
+    engineSpecs.windowName = "KEngine";
+    engineSpecs.allowWindowResize = true;
+    engineSpecs.version = Core::Version(0.f, 0.f, 1.f);
+    engineSpecs.rendererAPI = Core::RendererAPI::Vulkan;
+    engineSpecs.debugLayers = { Core::DebugLayers::Validation };
+    engineSpecs.priorityQueuesThreadsCount = { {ENGINE_QUEUE_ASSET, 2}, {ENGINE_QUEUE_PHYSICS, 1} };
+    Core::KEngine::Init(engineSpecs);
+
+    /*
+    *  -------- RENDERING PREPARATION
+    */
+    PrepareRendering();
+
+}
+
+void EditorTest::Shutown()
+{
+    /*
+    *  -------- ENGINE SHUTDOWN
+    */
+    Core::KEngine::Shutdown();
+}
+
+void EditorTest::Run()
+{
+
+}
+
+void EditorTest::PrepareRendering()
+{
+    // Window interface :
+    Core::KSharedPtr<WindowNamespace::Window> window = Core::KEngine::Get().GetWindow();
+
+    // Window rendering interface :
+    Core::SurfaceHandle windowSurface = Core::KEngine::Get().GetWindowSurface();
+
+    // Device :
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+
+    /// Swapchain target creation :
+    Core::SwapchainSpecs swapchainSpecs;
+    swapchainSpecs.surface = windowSurface;
+    swapchainSpecs.extent = Core::Extent2D(window->GetWidth(), window->GetHeight());
+    swapchainSpecs.imageCount = 2;
+    swapchainSpecs.presentMode = Core::PresentMode::Mailbox;
+    swapchainSpecs.imageFormat = Core::Format::BGRA8_SRGB;
+    swapchainSpecs.isDepthEnable = true;
+    swapchainSpecs.depthImageFormat = Core::Format::D32_SFLOAT;
+    m_swapchain = device->CreateSwapchain(swapchainSpecs);
+
+    /// Render targets creation
+    m_colorRenderTargets = device->CreatePresentationImages(m_swapchain);
+
+    Core::SwapchainImageSpecs depthImageSpecs;
+    depthImageSpecs.imageType = Core::SwapchainImageType::Depth;
+    depthImageSpecs.targetLayout = Core::Layout::DepthStencilAttachment;
+    depthImageSpecs.type = Core::ImageType::Image2D;
+    depthImageSpecs.usages = { Core::ImageUsage::DepthStencilAttachment };
+    depthImageSpecs.viewType = Core::ImageViewType::Image2D;
+    depthImageSpecs.viewAspect = Core::ImageViewAspect::Depth;
+    m_depthRenderTarget = device->CreateImagesWithSwapchain(depthImageSpecs, m_swapchain);
+
+    /// Syncronisation creation :
+    m_swapchainImageCount = m_swapchain->GetImageCount();
+    m_imageAvailablesSemaphores.reserve(m_swapchainImageCount);
+    m_renderFinishedSemaphores.reserve(m_swapchainImageCount);
+
+    for (uint32_t i = 0; i < m_swapchainImageCount; ++i)
+    {
+        Core::SemaphoreSpecs binarySpecs{};
+        binarySpecs.type = Core::SemaphoreType::Binary;
+
+        Core::SemaphoreHandle imageAvailableSemaphore = device->CreateSemaphore(binarySpecs);
+        m_imageAvailablesSemaphores.push_back(imageAvailableSemaphore);
+
+        Core::SemaphoreHandle renderFinishedSemaphore = device->CreateSemaphore(binarySpecs);
+        m_renderFinishedSemaphores.push_back(renderFinishedSemaphore);
+    }
+
+    Core::SemaphoreSpecs timelineSpecs;
+    timelineSpecs.type = Core::SemaphoreType::Timeline;
+    m_frameTimelineSemaphore = device->CreateSemaphore(timelineSpecs);
+
+}
+
+void EditorTest::CleanupRendering()
+{
+    // Device :
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+    device->WaitIdle();
+
+    device->DestroyPresentationImages(m_colorRenderTargets);
+    device->DestroyImage(m_depthRenderTarget);
+
+    // Syncronisation cleanup
+    for (uint32_t i = 0; i < m_swapchainImageCount; ++i)
+    {
+        device->DestroySemaphore(m_imageAvailablesSemaphores[i]);
+        device->DestroySemaphore(m_renderFinishedSemaphores[i]);
+    }
+    device->DestroySemaphore(m_frameTimelineSemaphore);
+
+    device->DestroySwapchain(m_swapchain);
+}
+
+void EditorTest::Render()
+{
+
+}
+
+END_NAMESPACE_KAYOU

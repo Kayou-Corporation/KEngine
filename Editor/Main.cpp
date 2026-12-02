@@ -270,11 +270,13 @@ int main()
     }
 
 
-    Core::ShaderHandle baseVert = device->CreateShader("base.vert", Core::ShaderStage::Vertex, false, true);
-    Core::ShaderHandle unlitFrag = device->CreateShader("unlit.frag", Core::ShaderStage::Fragment, false, true);
+    Core::ShaderHandle baseVert = device->CreateShader("base.vert", Core::ShaderStage::Vertex, true, false);
+    //Core::ShaderHandle unlitFrag = device->CreateShader("unlit.frag", Core::ShaderStage::Fragment, false, true);
     Core::ShaderHandle globalLayoutShader = device->CreateShader("globalLayout", Core::ShaderStage::Vertex, true, true);
 
     std::vector<Core::DescriptorSetLayoutHandle> globalLayoutDescriptors = device->CreateDescriptorSetsLayouts(globalLayoutShader);
+    std::vector<Core::DescriptorSetLayoutHandle> vertLayouts = device->CreateDescriptorSetsLayouts(baseVert);
+
     Core::PushConstantLayoutHandle globalLayoutPushConstants = device->CreatePushConstantLayout(globalLayoutShader);
 
     Core::PipelineLayoutHandle globalPipelineLayout = device->CreatePipelineLayout(globalLayoutDescriptors, {globalLayoutPushConstants});
@@ -301,7 +303,7 @@ int main()
     unlitPipelineSpecs.depthCompare = Core::CompareOp::LessOrEqual;
     unlitPipelineSpecs.dynamicStates = { Core::DynamicState::ViewPort, Core::DynamicState::Scissor };
     unlitPipelineSpecs.topology = Core::PrimitiveTopology::TriangleList;
-    unlitPipelineSpecs.shaders = { baseVert , unlitFrag };
+    unlitPipelineSpecs.shaders = { baseVert /*, unlitFrag */};
     unlitPipelineSpecs.pipelineLayout = globalPipelineLayout;
 
     Core::PipelineHandle unlitPipeline = device->CreateGraphicsPipeline(unlitPipelineSpecs);
@@ -477,7 +479,7 @@ int main()
     device->DestroyPipelineLayout(globalPipelineLayout);
     device->DestroyDescriptorSetsLayouts(globalLayoutDescriptors);
 
-    device->DestroyShader(unlitFrag);
+    //device->DestroyShader(unlitFrag);
     device->DestroyShader(baseVert);
     device->DestroyShader(globalLayoutShader);
 

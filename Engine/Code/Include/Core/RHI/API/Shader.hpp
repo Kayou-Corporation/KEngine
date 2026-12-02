@@ -180,6 +180,7 @@ public:
     virtual ~Shader();
 
     virtual ShaderStage GetShaderStage() const { return m_type; }
+    virtual std::string GetShaderName() const { return m_name; }
     virtual const std::vector<Descriptor>& GetDescriptors() const { return m_descriptors; }
     virtual const std::vector<PushConstant>& GetPushConstants() const { return m_pushConstants; }
     virtual const std::vector<VertexAttributeLayout>& GetVertexAttributes() const { return m_vertexAttributes; }
@@ -190,6 +191,7 @@ public:
 
     virtual const VertexAttributeLayout GetVertexAttributeLayout(const std::string name) const;
 
+    virtual void SetShaderName(const std::string& name) { m_name = name; }
     virtual void SetShaderStage(const ShaderStage& type) { m_type = type; }
     virtual void SetDescriptors(const std::vector<Descriptor>& descriptors) { m_descriptors = descriptors; }
     virtual void SetPushConstants(const std::vector<PushConstant>& pushConstants) { m_pushConstants = pushConstants; }
@@ -200,6 +202,7 @@ public:
     virtual void SetUsesGlobalLayout(const bool usesGlobalLayout) { m_usesGlobalLayout = usesGlobalLayout; }
 
 protected:
+    std::string m_name;
     ShaderStage m_type{};
 	std::vector<Descriptor> m_descriptors{};
 	std::vector<PushConstant> m_pushConstants{};
