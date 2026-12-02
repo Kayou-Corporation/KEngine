@@ -6,8 +6,8 @@
 #include "Memory/KUniquePtr.hpp"
 #include "RHI/API/Syncronisation.hpp"
 
-//#include "Scene/Scene.hpp"
-//#include "Scene/SceneRenderer.hpp"
+#include "Scene/Scene.hpp"
+#include "Scene/SceneRenderer.hpp"
 
 BEGIN_NAMESPACE_KAYOU
 
@@ -25,8 +25,8 @@ private:
 
     /// Temporary :
     void Temporary_Setup();
-    //Core::KUniquePtr<CoreRuntime::Scene> m_currentScene;
-    //Core::KUniquePtr<CoreRuntime::SceneRenderer> m_currentSceneRenderer;
+    Core::KUniquePtr<CoreRuntime::Scene> m_currentScene;
+    Core::KUniquePtr<CoreRuntime::SceneRenderer> m_currentSceneRenderer;
     
     Core::KUniquePtr<Renderer3D::Renderer3D> m_renderer3D;
 

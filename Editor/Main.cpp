@@ -23,11 +23,11 @@
 #include "RHI/API/DescriptorSetArray.hpp"
 
 #include "BuildMode.hpp"
-#include "EditorTest.hpp"
 #include "MeshBase.hpp"
 #include "Texture2D.hpp"
 #include "RHI/API/DescriptorPool.hpp"
 
+//#include "EditorTest.hpp"
 USING_KAYOU
 
 DISABLE_WARNINGS
@@ -86,10 +86,10 @@ int main()
     spdlog::set_level(spdlog::level::debug);
 #endif
 
-    Core::KUniquePtr<EditorTest> editorTest = Core::MakeUnique<EditorTest>();
-    editorTest->Init();
-    editorTest->Run();
-    editorTest->Shutown();
+    //Core::KUniquePtr<EditorTest> editorTest = Core::MakeUnique<EditorTest>();
+    //editorTest->Init();
+    //editorTest->Run();
+    //editorTest->Shutown();
 
 #ifdef KDEBUG
     do

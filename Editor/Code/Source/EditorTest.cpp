@@ -30,11 +30,11 @@ void EditorTest::Init()
     */
     PrepareRendering();
 
-    //m_currentScene = Core::MakeUnique<CoreRuntime::Scene>();
-    //m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
+    m_currentScene = Core::MakeUnique<CoreRuntime::Scene>();
+    m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
     Temporary_Setup();
 
-    //m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D->GetShaderDataTable().Get());
+    m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D->GetShaderDataTable().Get());
 }
 
 void EditorTest::Shutown()
@@ -56,9 +56,8 @@ void EditorTest::Run()
 
         Core::KEngine::Update();
 
-        //m_currentScene->Update();
-//
-        //m_currentSceneRenderer->PrepareSceneDraw();
+        m_currentScene->Update();
+        m_currentSceneRenderer->PrepareSceneDraw();
     }
 }
 
