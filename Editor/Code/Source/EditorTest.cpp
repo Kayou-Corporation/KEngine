@@ -1,12 +1,14 @@
 ﻿#include "EditorTest.hpp"
 
+#include "ForwardRenderer3D.hpp"
 #include "Engine/KEngine.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "RHI/API/Image.hpp"
 #include "Scene/Scene.hpp"
 
 BEGIN_NAMESPACE_KAYOU
-    void EditorTest::Init()
+
+void EditorTest::Init()
 {
     /*
      *  -------- ENGINE INIT
@@ -28,6 +30,11 @@ BEGIN_NAMESPACE_KAYOU
     */
     PrepareRendering();
 
+    m_currentScene = Core::MakeUnique<CoreRuntime::Scene>();
+    m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
+    Temporary_Setup();
+
+    m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D->GetShaderDataTable().Get());
 }
 
 void EditorTest::Shutown()
@@ -35,12 +42,24 @@ void EditorTest::Shutown()
     /*
     *  -------- ENGINE SHUTDOWN
     */
+    Core::KEngine::Clean();
     Core::KEngine::Shutdown();
 }
 
 void EditorTest::Run()
 {
+    Core::KSharedPtr<WindowNamespace::Window> window = Core::KEngine::Get().GetWindow();
 
+    while (!window->ShouldClose())
+    {
+        window->PollEvents();
+
+        Core::KEngine::Update();
+
+        m_currentScene->Update();
+
+        m_currentSceneRenderer->PrepareSceneDraw();
+    }
 }
 
 void EditorTest::PrepareRendering()
@@ -97,6 +116,8 @@ void EditorTest::PrepareRendering()
     Core::SemaphoreSpecs timelineSpecs;
     timelineSpecs.type = Core::SemaphoreType::Timeline;
     m_frameTimelineSemaphore = device->CreateSemaphore(timelineSpecs);
+
+    m_renderer3D = Core::MakeUnique<Renderer3D::ForwardRenderer3D>(m_swapchainImageCount);
 
 }
 

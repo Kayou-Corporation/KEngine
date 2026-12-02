@@ -106,10 +106,10 @@ public:
     virtual void SetupRenderer() = 0;
     virtual void CleanupRenderer() = 0;
 
-    // Some functions to prepare draw
-
     // Actual draw functions
     void Draw(const SceneRenderTargets& renderTargets);
+
+    Core::KSharedPtr<ShadersDataTable> GetShaderDataTable() { return shaderDataTable; }
 
 protected:
     // Protected constructor
@@ -131,7 +131,7 @@ protected:
     Core::SemaphoreHandle m_frameTimelineSemaphore;
 
     // Shader table
-    Core::KUniquePtr<ShadersDataTable> shaderDataTable;
+    Core::KSharedPtr<ShadersDataTable> shaderDataTable;
 
     // Current draw info :
     Core::ImageHandle m_currentDepthTarget;

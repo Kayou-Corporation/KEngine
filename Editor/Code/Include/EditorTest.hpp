@@ -2,6 +2,7 @@
 #include <vector>
 
 #include "CoreModule.hpp"
+#include "Renderer3D.hpp"
 #include "Memory/KUniquePtr.hpp"
 #include "RHI/API/Syncronisation.hpp"
 #include "Scene/Scene.hpp"
@@ -24,6 +25,8 @@ private:
     void Temporary_Setup();
     Core::KUniquePtr<CoreRuntime::Scene> m_currentScene;
     Core::KUniquePtr<CoreRuntime::SceneRenderer> m_currentSceneRenderer;
+    
+    Core::KUniquePtr<Renderer3D::Renderer3D> m_renderer3D;
 
     /// Rendering target & acquisition
     Core::SwapchainHandle m_swapchain;

@@ -23,6 +23,7 @@
 #include "RHI/API/DescriptorSetArray.hpp"
 
 #include "BuildMode.hpp"
+#include "EditorTest.hpp"
 #include "MeshBase.hpp"
 #include "Texture2D.hpp"
 #include "RHI/API/DescriptorPool.hpp"
@@ -85,6 +86,21 @@ int main()
     spdlog::set_level(spdlog::level::debug);
 #endif
 
+    Core::KUniquePtr<EditorTest> editorTest = Core::MakeUnique<EditorTest>();
+    editorTest->Init();
+    editorTest->Run();
+    editorTest->Shutown();
+
+#ifdef KDEBUG
+    do
+    {
+        std::cout << '\n' << "Press enter to continue...";
+    } while (std::cin.get() != '\n');
+#endif
+    return 0;
+
+
+    /*
     Core::KEngineSpecs engineSpecs;
     engineSpecs.windowAPI = WindowNamespace::WindowAPI::SDL;
     engineSpecs.windowWidth = 720;
@@ -303,7 +319,7 @@ int main()
     unlitPipelineSpecs.depthCompare = Core::CompareOp::LessOrEqual;
     unlitPipelineSpecs.dynamicStates = { Core::DynamicState::ViewPort, Core::DynamicState::Scissor };
     unlitPipelineSpecs.topology = Core::PrimitiveTopology::TriangleList;
-    unlitPipelineSpecs.shaders = { baseVert /*, unlitFrag */};
+    unlitPipelineSpecs.shaders = { baseVert , unlitFrag };
     unlitPipelineSpecs.pipelineLayout = globalPipelineLayout;
 
     Core::PipelineHandle unlitPipeline = device->CreateGraphicsPipeline(unlitPipelineSpecs);
@@ -508,4 +524,5 @@ int main()
 #endif
 
     return 0;
+*/
 }

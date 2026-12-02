@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "CoreRuntimeModule.hpp"
+#include "ShadersDataTable.hpp"
 
 #include "RHI/API/DescriptorSet.hpp"
 #include "RHI/API/DescriptorSetArray.hpp"
@@ -11,6 +12,8 @@
 BEGIN_NAMESPACE_CORERUNTIME
 
 class Scene;
+struct SubResourceReference;
+struct ResourceReference;
 
 enum CacheType
 {
@@ -19,11 +22,11 @@ enum CacheType
     PushConstant
 };
 
-/* ShaderCache :
- *
- * This structure holds the information about a shader cache and the actual objects.
- *
- */
+///* ShaderCache :
+// *
+// * This structure holds the information about a shader cache and the actual objects.
+// *
+// */
 struct ShaderCache
 {
     ShaderCache() = default;
@@ -37,10 +40,12 @@ struct ShaderCache
 
     /// Resources associated with the cache
     //std::unordered_map<>
-    std::vector<Core::DescriptorSetHandle> descriptorSets;
-    std::vector<Core::DescriptorSetArrayHandle> descriptorSetArray;
-    std::vector<Core::PushConstantLayoutHandle> pushConstants;
+    Core::DescriptorSetHandle descriptorSets;
+    Core::DescriptorSetArrayHandle descriptorSetArray;
+    // TODO : Create PushConstantHandle
+    //Core::PushConstantLayoutHandle pushConstants;
 };
+
 
 /*
  *
@@ -50,14 +55,32 @@ struct ShaderCache
 class SceneShadersCache
 {
 public:
-    SceneShadersCache() = default;
+    SceneShadersCache();
     ~SceneShadersCache() = default;
 
-    void BuildSceneCache(Scene* scene);
-    void DestroySceneCache();
+    void SetDataTable(Renderer3D::ShadersDataTable* dataTable)
+    {
+        m_dataTable = dataTable;
+    }
+
+    void InvalidateDataTable()
+    {
+        m_dataTable = nullptr;
+    }
+
+    void CreateResourceCache(const ResourceReference& resource, const std::string& shaderName);
+    //void DestroyResourceCache(const std::string& resourceName, uint32_t resourceID);
+
+    //void DestroySceneCache();
 
 private:
+    bool MatchResourceWithBinding(Core::Binding binding, bool isBindingArray, const SubResourceReference& resource);
+
+    Renderer3D::ShadersDataTable* m_dataTable;
+
     std::vector<ShaderCache> m_cache;
+
+    Core::DescriptorPoolHandle m_globalPool;
 };
 
 END_NAMESPACE_CORERUNTIME

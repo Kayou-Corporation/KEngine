@@ -29,7 +29,14 @@ public:
     Scene() = default;
     ~Scene() = default;
 
+    void Update();
+
     void Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Temporary_Material material, Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture);
+
+    const std::vector<Temporary_StaticMeshModel>& GetStaticMeshModels() const { return m_staticMeshModels; }
+    const std::vector<Temporary_Material>& GetStaticMeshesTexturesShaders() const { return m_staticMeshesTexturesShaders; }
+    const std::vector<Core::KSharedPtr<CoreObject::StaticMesh>>& GetStaticMeshes() const { return m_staticMeshes; }
+    const std::vector<Core::KSharedPtr<CoreObject::Texture2D>>& GetStaticMeshesTextures() const { return m_staticMeshesTextures; }
 
 private:
     /// Temporary :

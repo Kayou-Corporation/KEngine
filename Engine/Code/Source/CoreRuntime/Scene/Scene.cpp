@@ -2,6 +2,11 @@
 
 BEGIN_NAMESPACE_CORERUNTIME
 
+void Scene::Update()
+{
+
+}
+
 void Scene::Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Temporary_Material material ,Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture)
 {
     m_staticMeshModels.push_back(model);
