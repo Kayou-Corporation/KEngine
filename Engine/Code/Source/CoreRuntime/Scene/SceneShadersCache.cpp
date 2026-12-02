@@ -4,9 +4,14 @@
 
 BEGIN_NAMESPACE_CORERUNTIME
 
-void SceneShadersCache::BuildSceneCache(Core::KSharedPtr<Scene> scene)
+void SceneShadersCache::BuildSceneCache(Scene* scene)
 {
-    (void)scene;
+
+}
+
+void SceneShadersCache::DestroySceneCache()
+{
+
 }
 
 END_NAMESPACE_CORERUNTIME

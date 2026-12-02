@@ -18,17 +18,23 @@ struct Temporary_StaticMeshModel
     glm::mat4 normal;
 };
 
+struct Temporary_Material
+{
+    std::vector<std::string> shaders;
+};
+
 class Scene
 {
 public:
     Scene() = default;
     ~Scene() = default;
 
-    void Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture);
+    void Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Temporary_Material material, Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture);
 
 private:
     /// Temporary :
     std::vector<Temporary_StaticMeshModel> m_staticMeshModels;
+    std::vector<Temporary_Material> m_staticMeshesTexturesShaders;
     std::vector<Core::KSharedPtr<CoreObject::StaticMesh>> m_staticMeshes;
     std::vector<Core::KSharedPtr<CoreObject::Texture2D>> m_staticMeshesTextures;
 };

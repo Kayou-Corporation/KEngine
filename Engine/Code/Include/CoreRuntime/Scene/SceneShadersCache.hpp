@@ -53,7 +53,8 @@ public:
     SceneShadersCache() = default;
     ~SceneShadersCache() = default;
 
-    void BuildSceneCache(Core::KSharedPtr<Scene> scene);
+    void BuildSceneCache(Scene* scene);
+    void DestroySceneCache();
 
 private:
     std::vector<ShaderCache> m_cache;

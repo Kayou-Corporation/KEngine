@@ -2,11 +2,13 @@
 #include <vector>
 
 #include "CoreModule.hpp"
+#include "Memory/KUniquePtr.hpp"
 #include "RHI/API/Syncronisation.hpp"
+#include "Scene/Scene.hpp"
+#include "Scene/SceneRenderer.hpp"
 
 BEGIN_NAMESPACE_KAYOU
-
-class EditorTest
+    class EditorTest
 {
 public:
     void Init();
@@ -17,6 +19,11 @@ private:
     void PrepareRendering();
     void CleanupRendering();
     void Render();
+
+    /// Temporary :
+    void Temporary_Setup();
+    Core::KUniquePtr<CoreRuntime::Scene> m_currentScene;
+    Core::KUniquePtr<CoreRuntime::SceneRenderer> m_currentSceneRenderer;
 
     /// Rendering target & acquisition
     Core::SwapchainHandle m_swapchain;
