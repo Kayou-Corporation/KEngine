@@ -8,7 +8,6 @@
 #include "RHI/API/RHI.hpp"
 #include "RHI/API/Shader.hpp"
 #include "RHI/API/DescriptorSet.hpp"
-#include "RHI/API/DescriptorSetArray.hpp"
 #include "ResourceReference.hpp"
 
 namespace Kayou::Renderer3D
@@ -36,7 +35,6 @@ struct ShaderCache
 
     /// Resources associated with the cache
     Core::DescriptorSetHandle descriptorSets;
-    Core::DescriptorSetArrayHandle descriptorSetArray;
     // TODO : Create PushConstantHandle
     //Core::PushConstantLayoutHandle pushConstants;
 };

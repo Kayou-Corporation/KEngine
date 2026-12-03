@@ -4,7 +4,6 @@
 
 #include "RHI/API/Swapchain.hpp"
 #include "RHI/API/DescriptorPool.hpp"
-#include "RHI/API/DescriptorSetArray.hpp"
 #include "RHI/API/DescriptorSet.hpp"
 #include <vector>
 

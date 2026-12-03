@@ -21,7 +21,7 @@
 #include "RHI/Vulkan/VulkanComputePipeline.hpp"
 #include "RHI/Vulkan/VulkanDescriptorPool.hpp"
 #include "RHI/Vulkan/VulkanDescriptorSet.hpp"
-#include "RHI/Vulkan/VulkanDescriptorSetArray.hpp"
+
 
 // TODO : Maybe do more cleanup (Review extension system and constant validation for format usage)
 
@@ -561,19 +561,19 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 		createInfo.pBindings = allBindings.data();
 
 		// For descriptor indexing
-		if (SLANGDescriptor.boundless)
-		{
-			vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-			vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-			flagsInfo.bindingCount = 1;
-			flagsInfo.pBindingFlags = &bindingFlags;
-
-			createInfo.pNext = &flagsInfo;
-			createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
-
-			RHIVulkanDescriptor->SetAsArray(true);
-		}
+		//if (SLANGDescriptor.boundless)
+		//{
+		//	vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
+//
+		//	vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
+		//	flagsInfo.bindingCount = 1;
+		//	flagsInfo.pBindingFlags = &bindingFlags;
+//
+		//	createInfo.pNext = &flagsInfo;
+		//	createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
+//
+		//	RHIVulkanDescriptor->SetAsArray(true);
+		//}
 
 		vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
 		RHIVulkanDescriptor->SetHandle(layout);
@@ -620,19 +620,19 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 			createInfo.pBindings = allBindings.data();
 
 			// For descriptor indexing
-			if (SLANGDescriptor.boundless)
-			{
-				vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-				vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-				flagsInfo.bindingCount = 1;
-				flagsInfo.pBindingFlags = &bindingFlags;
-
-				createInfo.pNext = &flagsInfo;
-				createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
-
-				RHIVulkanDescriptor->SetAsArray(true);
-			}
+			//if (SLANGDescriptor.boundless)
+			//{
+			//	vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
+//
+			//	vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
+			//	flagsInfo.bindingCount = 1;
+			//	flagsInfo.pBindingFlags = &bindingFlags;
+//
+			//	createInfo.pNext = &flagsInfo;
+			//	createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
+//
+			//	RHIVulkanDescriptor->SetAsArray(true);
+			//}
 
 			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
 			RHIVulkanDescriptor->SetHandle(layout);
@@ -680,19 +680,19 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 			createInfo.pBindings = allBindings.data();
 
 			// For descriptor indexing
-			if (SLANGDescriptor.boundless)
-			{
-				vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-				vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-				flagsInfo.bindingCount = 1;
-				flagsInfo.pBindingFlags = &bindingFlags;
-
-				createInfo.pNext = &flagsInfo;
-				createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
-
-				RHIVulkanDescriptor->SetAsArray(true);
-			}
+			//if (SLANGDescriptor.boundless)
+			//{
+			//	vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
+//
+			//	vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
+			//	flagsInfo.bindingCount = 1;
+			//	flagsInfo.pBindingFlags = &bindingFlags;
+//
+			//	createInfo.pNext = &flagsInfo;
+			//	createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
+//
+			//	RHIVulkanDescriptor->SetAsArray(true);
+			//}
 
 			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
 			RHIVulkanDescriptor->SetHandle(layout);
@@ -1045,281 +1045,6 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 			write.pImageInfo = &imageInfo;
 
 			m_handle.updateDescriptorSets(write, { descriptorSet });
-
-			break;
-		}
-	}
-}
-
-// -------------- Descriptor Set Array -------------- //
-DescriptorSetArrayHandle VulkanDevice::CreateDescriptorSetArray(DescriptorSetLayoutHandle layout, DescriptorPoolHandle pool, uint32_t descriptorCount)
-{
-	KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSetArray = Core::MakeShared<VulkanDescriptorSetArray>(layout->GetName());
-
-	KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanLayout = StaticCast<VulkanDescriptorSetLayout>(layout);
-	KSharedPtr<VulkanDescriptorPool> RHIVulkanPool = StaticCast<VulkanDescriptorPool>(pool);
-
-	std::vector<VulkanBinding> bindings = RHIVulkanLayout->GetAllBindings();
-
-	//std::map<vk::DescriptorType, uint32_t> descriptors;
-	//for (const VulkanBinding& binding : bindings)
-	//{
-	//	if (descriptors.find(binding.binding.descriptorType) != descriptors.end())
-	//	{
-	//		descriptors[binding.binding.descriptorType] += binding.binding.descriptorCount;
-	//	}
-	//	else
-	//	{
-	//		descriptors.emplace(binding.binding.descriptorType, binding.binding.descriptorCount);
-	//	}
-	//}
-	RHIVulkanDescriptorSetArray->SetBindings(bindings);
-
-	vk::DescriptorPool vkPool = RHIVulkanPool->GetHandle();
-	vk::DescriptorSetLayout vkLayout = RHIVulkanLayout->GetHandle();
-
-	if (descriptorCount > MAX_DESCRIPTORSETARRAY_SIZE)
-	{
-		spdlog::warn("DescriptorSetArray count is greater than the maximum allowed size of {}. Clamping to maximum.", MAX_DESCRIPTORSETARRAY_SIZE);
-		descriptorCount = MAX_DESCRIPTORSETARRAY_SIZE;
-	}
-
-	vk::DescriptorSetVariableDescriptorCountAllocateInfo variableCountInfo{};
-	variableCountInfo.descriptorSetCount = 1;
-	variableCountInfo.pDescriptorCounts = &descriptorCount;
-
-	vk::DescriptorSetAllocateInfo allocInfo{};
-	allocInfo.pNext = &variableCountInfo;
-	allocInfo.descriptorSetCount = 1;
-	allocInfo.descriptorPool = vkPool;
-	allocInfo.pSetLayouts = &vkLayout;
-
-	std::vector<vk::DescriptorSet> descriptorSet = VK_CHECK_RESULT(m_handle.allocateDescriptorSets(allocInfo), "Coundn't allocate descriptor sets");
-
-	RHIVulkanDescriptorSetArray->SetHanlde(descriptorSet[0]);
-
-	return RHIVulkanDescriptorSetArray;
-}
-
-void VulkanDevice::DestroyDescriptorSetArray(DescriptorSetArrayHandle RHIDescriptorSetArray, DescriptorPoolHandle RHIPool)
-{
-	KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSetArray = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSetArray);
-	KSharedPtr<VulkanDescriptorPool> RHIVulkanPool = StaticCast<VulkanDescriptorPool>(RHIPool);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSetArray->GetHandle();
-	vk::DescriptorPool descriptorPool = RHIVulkanPool->GetHandle();
-
-	VK_CHECK_VOID(m_handle.freeDescriptorSets(descriptorPool, { descriptorSet }), "Can't free descriptorSetArray");
-}
-
-void VulkanDevice::SetDescriptorSetArrayBuffer(DescriptorSetArrayHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
-{
-	KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSetArray = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSetArray->GetHandle();
-	vk::Buffer updateBuffer = StaticCast<VulkanBuffer>(RHIBuffer)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSetArray->GetAllBindings();
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.name == name && vulkanBinding.binding.descriptorType == TranslateToVulkan(type))
-		{
-			vk::DescriptorBufferInfo bufferInfo{};
-			bufferInfo.buffer = updateBuffer;
-			bufferInfo.offset = offset;
-			bufferInfo.range = range;
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pBufferInfo = &bufferInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
-
-			break;
-		}
-	}
-}
-
-void VulkanDevice::SetDescriptorSetArrayBuffer(DescriptorSetArrayHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
-{
-	KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSetArray = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSetArray->GetHandle();
-	vk::Buffer updateBuffer = StaticCast<VulkanBuffer>(RHIBuffer)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSetArray->GetAllBindings();
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.binding.binding == index && vulkanBinding.binding.descriptorType == TranslateToVulkan(type))
-		{
-			vk::DescriptorBufferInfo bufferInfo{};
-			bufferInfo.buffer = updateBuffer;
-			bufferInfo.offset = offset;
-			bufferInfo.range = range;
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pBufferInfo = &bufferInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
-
-			break;
-		}
-	}
-}
-
-void VulkanDevice::SetDescriptorSetArrayImage(DescriptorSetArrayHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, ImageHandle RHIImage, SamplerHandle RHISampler)
-{
-	Core::KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	Core::KSharedPtr<VulkanImage> RHIVulkanImage = StaticCast<VulkanImage>(RHIImage);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-	vk::ImageView updateImageView = RHIVulkanImage->GetHandleView();
-
-	vk::Sampler updateSampler;
-	if (RHISampler)
-	{
-		updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	}
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
-
-	vk::DescriptorType vkType = TranslateToVulkan(type);
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.name == name && vulkanBinding.binding.descriptorType == vkType)
-		{
-			vk::DescriptorImageInfo imageInfo{};
-			imageInfo.imageView = updateImageView;
-			imageInfo.imageLayout = RHIVulkanImage->GetVulkanCurrentLayout();
-			if (vkType == vk::DescriptorType::eCombinedImageSampler)
-			{
-				imageInfo.sampler = updateSampler;
-			}
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pImageInfo = &imageInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
-
-			break;
-		}
-	}
-}
-
-void VulkanDevice::SetDescriptorSetArrayImage(DescriptorSetArrayHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, ImageHandle RHIImage, SamplerHandle RHISampler)
-{
-	Core::KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	Core::KSharedPtr<VulkanImage> RHIVulkanImage = StaticCast<VulkanImage>(RHIImage);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-	vk::ImageView updateImageView = RHIVulkanImage->GetHandleView();
-
-	vk::Sampler updateSampler;
-	if (RHISampler)
-	{
-		updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	}
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
-
-	vk::DescriptorType vkType = TranslateToVulkan(type);
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.binding.binding == index && vulkanBinding.binding.descriptorType == vkType)
-		{
-			vk::DescriptorImageInfo imageInfo{};
-			imageInfo.imageView = updateImageView;
-			imageInfo.imageLayout = RHIVulkanImage->GetVulkanCurrentLayout();
-			if (vkType == vk::DescriptorType::eCombinedImageSampler)
-			{
-				imageInfo.sampler = updateSampler;
-			}
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pImageInfo = &imageInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
-
-			break;
-		}
-	}
-}
-
-void VulkanDevice::SetDescriptorSetArraySampler(DescriptorSetArrayHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, SamplerHandle RHISampler)
-{
-	Core::KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-	vk::Sampler updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.name == name && vulkanBinding.binding.descriptorType == TranslateToVulkan(type))
-		{
-			vk::DescriptorImageInfo imageInfo{};
-			imageInfo.sampler = updateSampler;
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pImageInfo = &imageInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
-
-			break;
-		}
-	}
-}
-
-void VulkanDevice::SetDescriptorSetArraySampler(DescriptorSetArrayHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, SamplerHandle RHISampler)
-{
-	Core::KSharedPtr<VulkanDescriptorSetArray> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSetArray>(RHIDescriptorSet);
-
-	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-	vk::Sampler updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
-
-	for (const VulkanBinding& vulkanBinding : vulkanBindings)
-	{
-		if (vulkanBinding.binding.binding == index && vulkanBinding.binding.descriptorType == TranslateToVulkan(type))
-		{
-			vk::DescriptorImageInfo imageInfo{};
-			imageInfo.sampler = updateSampler;
-
-			vk::WriteDescriptorSet write{};
-			write.dstSet = descriptorSet;
-			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = dstIndex;
-			write.descriptorType = vulkanBinding.binding.descriptorType;
-			write.descriptorCount = 1;
-			write.pImageInfo = &imageInfo;
-
-			m_handle.updateDescriptorSets(write, nullptr);
 
 			break;
 		}

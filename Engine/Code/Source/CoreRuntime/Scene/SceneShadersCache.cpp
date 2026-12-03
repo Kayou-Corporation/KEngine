@@ -136,8 +136,8 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                 Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
                 m_specialResourcesPool[resource.resourceID] = pool;
 
-                Core::DescriptorSetArrayHandle descriptorArray = device->CreateDescriptorSetArray(match, pool, MAX_DESCRIPTORSETARRAY_SIZE);
-                cache.descriptorSetArray = descriptorArray;
+                //Core::DescriptorSetArrayHandle descriptorArray = device->CreateDescriptorSetArray(match, pool, MAX_DESCRIPTORSETARRAY_SIZE);
+                //cache.descriptorSetArray = descriptorArray;
                 cache.descriptorSets = nullptr;
 
                 m_cache.push_back(cache);
@@ -147,7 +147,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
             {
                 Core::DescriptorSetHandle descriptor = device->CreateDescriptorSet(match, m_globalPool);
                 cache.descriptorSets = descriptor;
-                cache.descriptorSetArray = nullptr;
+                //cache.descriptorSetArray = nullptr;
 
                 m_cache.push_back(cache);
                 m_cacheMap[resource.resourceID] = m_cache.size() - 1;

@@ -6,7 +6,7 @@
 #include <map>
 #include <spdlog/spdlog.h>
 
-#include "RHI/API/DescriptorSetArray.hpp"
+#include "RHI/API/DescriptorSet.hpp"
 
 BEGIN_NAMESPACE_CORE
     std::string GetShaderName(const std::string& path)
@@ -318,7 +318,6 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
             Descriptor &descriptorSet = descriptorMap[setIndex];
             descriptorSet.index = setIndex;
             descriptorSet.name = setName;
-            descriptorSet.boundless = false;
 
             slang::TypeLayoutReflection *elementTypeLayout = typeLayout->getElementTypeLayout();
             const uint32_t bindingCount = elementTypeLayout->getFieldCount();
@@ -338,6 +337,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 uint32_t descriptorCount = 1;
                 SlangResourceShape bindingShape = subTypeLayout->getType()->getResourceShape();
 
+                bool boundlessBinding = false;
                 if (subTypeLayout->getKind() == slang::TypeReflection::Kind::Array)
                 {
                     slang::TypeLayoutReflection *arrayElementLayout = subTypeLayout->getElementTypeLayout();
@@ -350,8 +350,9 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                     if (elementCount == 0 || elementCount == SLANG_UNBOUNDED_SIZE)
                     {
                         descriptorCount = MAX_DESCRIPTORSETARRAY_SIZE;
-                        descriptorSet.boundless = true;
-                    } else
+                        boundlessBinding = true;
+                    }
+                    else
                     {
                         descriptorCount = static_cast<uint32_t>(elementCount);
                     }
@@ -365,6 +366,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 binding.count = descriptorCount;
                 binding.stage = isGlobalLayout ? ShaderStage::All : stage;
                 binding.name = bindingName;
+                binding.isBindlessArray = boundlessBinding;
 
                 descriptorSet.bindings.push_back(binding);
             }
@@ -421,7 +423,8 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
             Descriptor& descriptorSet = descriptorMap[setIndex];
             descriptorSet.index = setIndex;
             descriptorSet.name = bindingName;
-            descriptorSet.boundless = true;
+            // TODO : Currently refactor so not sure how to use this ?
+            //descriptorSet.boundless = true;
 
             slang::TypeLayoutReflection* elementTypeLayout = typeLayout->getElementTypeLayout();
 
@@ -599,8 +602,6 @@ void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<Desc
             Core::Write(out, descriptor.name[i]);
         }
 
-        Core::Write(out, descriptor.boundless);
-
         uint32_t bindingCount = static_cast<uint32_t>(descriptor.bindings.size());
         Core::Write(out, bindingCount);
 		for (const Binding& binding : descriptor.bindings)
@@ -615,6 +616,7 @@ void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<Desc
             {
                 Core::Write(out, binding.name[i]);
             }
+		    Core::Write(out, binding.isBindlessArray);
 		}
     }
 }
@@ -703,7 +705,6 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
             descriptors[i].name += nameChar;
         }
 
-	    Core::Read(in, descriptors[i].boundless);
 
 		uint32_t bindingCount;
 		Core::Read(in, bindingCount);
@@ -721,6 +722,7 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
                 Core::Read(in, nameChar);
                 descriptors[i].bindings[j].name += nameChar;
             }
+		    Core::Read(in, descriptors[i].bindings[j].isBindlessArray);
 		}
 	}
 	return descriptors;

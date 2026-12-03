@@ -6,7 +6,10 @@
 #include "Shader.hpp"
 
 BEGIN_NAMESPACE_CORE
-    class DescriptorSet
+
+#define MAX_DESCRIPTORSETARRAY_SIZE 64
+
+class DescriptorSet
 {
 public:
     DescriptorSet() = delete;
@@ -15,10 +18,13 @@ public:
 
     KAPI std::string GetName() const {return m_name; }
 
+    KAPI const std::vector<Binding>& GetBindings() const { return m_bindings; }
+
 protected:
     std::string m_name;
 
     std::vector<Binding> m_bindings;
+    bool hasBoundless = false;
 };
 
 END_NAMESPACE_CORE
