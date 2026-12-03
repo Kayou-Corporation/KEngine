@@ -116,16 +116,6 @@ public:
     virtual PushConstantLayoutHandle CreatePushConstantLayout(ShaderHandle shader) override;
     virtual void DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants) override;
 
-    // -------------- Standalone Descriptor Set -------------- //
-    virtual StandaloneDescriptorSetHandle CreateStandaloneDescriptorSet(DescriptorSetLayoutHandle layout) override;
-    virtual void DestroyStandaloneDescriptorSet(StandaloneDescriptorSetHandle descriptorSet) override;
-    virtual void SetDescriptorSetBuffer(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, BufferHandle buffer, uint32_t offset, uint32_t range) override;
-    virtual void SetDescriptorSetBuffer(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, BufferHandle buffer, uint32_t offset, uint32_t range) override;
-    virtual void SetDescriptorSetImage(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, ImageHandle image, SamplerHandle sampler) override;
-    virtual void SetDescriptorSetImage(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, ImageHandle image, SamplerHandle sampler) override;
-    virtual void SetDescriptorSetSampler(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, SamplerHandle sampler) override;
-    virtual void SetDescriptorSetSampler(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, SamplerHandle sampler) override;
-
     // -------------- Descriptor Pool -------------- //
     virtual DescriptorPoolHandle CreateDescriptorPool(const DescriptorPoolSpecs& specs) override;
     virtual void DestroyDescriptorPool(DescriptorPoolHandle pool) override;

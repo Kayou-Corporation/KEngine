@@ -90,6 +90,7 @@ struct Binding
     ShaderStage stage{};
     uint32_t count = 0;
     std::string name{};
+    bool isBindlessArray = false;
 };
 
 struct Descriptor

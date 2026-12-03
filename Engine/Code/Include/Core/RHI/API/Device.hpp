@@ -89,16 +89,6 @@ public:
 	KAPI virtual PushConstantLayoutHandle CreatePushConstantLayout(ShaderHandle shader) = 0;
 	KAPI virtual void DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants) = 0;
 
-	// -------------- Standalone Descriptor Set -------------- //
-	KAPI virtual StandaloneDescriptorSetHandle CreateStandaloneDescriptorSet(DescriptorSetLayoutHandle layout) = 0;
-	KAPI virtual void DestroyStandaloneDescriptorSet(StandaloneDescriptorSetHandle descriptorSet) = 0;
-	KAPI virtual void SetDescriptorSetBuffer(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, BufferHandle buffer, uint32_t offset, uint32_t range) = 0;
-	KAPI virtual void SetDescriptorSetBuffer(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, BufferHandle buffer, uint32_t offset, uint32_t range) = 0;
-	KAPI virtual void SetDescriptorSetImage(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, ImageHandle image, SamplerHandle sampler) = 0;
-	KAPI virtual void SetDescriptorSetImage(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, ImageHandle image, SamplerHandle sampler) = 0;
-	KAPI virtual void SetDescriptorSetSampler(StandaloneDescriptorSetHandle descriptorSet, std::string name, DescriptorType type, SamplerHandle sampler) = 0;
-	KAPI virtual void SetDescriptorSetSampler(StandaloneDescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, SamplerHandle sampler) = 0;
-
 	// -------------- Descriptor Pool -------------- //
 	KAPI virtual DescriptorPoolHandle CreateDescriptorPool(const DescriptorPoolSpecs& specs) = 0;
 	KAPI virtual void DestroyDescriptorPool(DescriptorPoolHandle pool) = 0;
@@ -113,7 +103,7 @@ public:
 	KAPI virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, std::string name, DescriptorType type, SamplerHandle sampler) = 0;
 	KAPI virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, SamplerHandle sampler) = 0;
 
-	// -------------- Descriptor Set Array -------------- //
+	//// -------------- Descriptor Set Array -------------- //
 	KAPI virtual DescriptorSetArrayHandle CreateDescriptorSetArray(DescriptorSetLayoutHandle layout, DescriptorPoolHandle pool, uint32_t descriptorCount) = 0;
 	KAPI virtual void DestroyDescriptorSetArray(DescriptorSetArrayHandle descriptorSetArray, DescriptorPoolHandle pool) = 0;
 	KAPI virtual void SetDescriptorSetArrayBuffer(DescriptorSetArrayHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, BufferHandle buffer, uint32_t offset, uint32_t range) = 0;

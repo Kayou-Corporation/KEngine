@@ -3,10 +3,10 @@
 
 #include "CoreModule.hpp"
 #include "Export.hpp"
+#include "Shader.hpp"
 
 BEGIN_NAMESPACE_CORE
-
-class DescriptorSet
+    class DescriptorSet
 {
 public:
     DescriptorSet() = delete;
@@ -17,6 +17,8 @@ public:
 
 protected:
     std::string m_name;
+
+    std::vector<Binding> m_bindings;
 };
 
 END_NAMESPACE_CORE
