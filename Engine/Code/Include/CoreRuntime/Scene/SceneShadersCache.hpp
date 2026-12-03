@@ -4,23 +4,19 @@
 #include <vector>
 
 #include "CoreRuntimeModule.hpp"
-#include "ShadersDataTable.hpp"
 
+#include "RHI/API/RHI.hpp"
+#include "RHI/API/Shader.hpp"
 #include "RHI/API/DescriptorSet.hpp"
 #include "RHI/API/DescriptorSetArray.hpp"
+#include "ResourceReference.hpp"
+
+namespace Kayou::Renderer3D
+{
+    class ShadersDataTable;
+}
 
 BEGIN_NAMESPACE_CORERUNTIME
-
-class Scene;
-struct SubResourceReference;
-struct ResourceReference;
-
-enum CacheType
-{
-    DescriptorSet,
-    DescriptorSetArray,
-    PushConstant
-};
 
 ///* ShaderCache :
 // *
@@ -34,8 +30,8 @@ struct ShaderCache
 
     /// Description of the cache
     std::string name;
-    uint32_t ID;
-    CacheType type;
+    ResourceID ID;
+    ResourceType type;
     std::string shaderSource;
 
     /// Resources associated with the cache

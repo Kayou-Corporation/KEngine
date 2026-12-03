@@ -31,14 +31,19 @@ void EditorTest::Init()
     PrepareRendering();
 
     m_currentScene = Core::MakeUnique<CoreRuntime::Scene>();
-    m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
+    m_currentScene->Begin();
     Temporary_Setup();
 
+    m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
     m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D->GetShaderDataTable().Get());
 }
 
 void EditorTest::Shutown()
 {
+    m_currentScene->Close();
+    m_currentSceneRenderer->CloseScene();
+
+
     /*
     *  -------- ENGINE SHUTDOWN
     */
@@ -147,29 +152,28 @@ void EditorTest::Render()
 
 void EditorTest::Temporary_Setup()
 {
-    /// Temporary :
-    //AssetManager::KSoftAssetRef<CoreObject::StaticMesh> softVikingRoomMesh = Core::KEngine::Get().GetAsset<CoreObject::StaticMesh>("viking_room");
-    //AssetManager::KSoftAssetRef<CoreObject::Texture2D> softVikingRoomTexture = Core::KEngine::Get().GetAsset<CoreObject::Texture2D>("texture");
-//
-    //Core::KSharedPtr<CoreObject::StaticMesh> vikingRoomMesh = softVikingRoomMesh.Get();
-    //Core::KSharedPtr<CoreObject::Texture2D> vikingRoomTexture = softVikingRoomTexture.Get();
-//
-    //glm::mat4 model = glm::mat4(1.0f);
-    //model = glm::translate(model, glm::vec3(0.0f, 0.0f, -5.0f));
-    //model = glm::rotate(model, glm::radians(90.f), glm::vec3(1.0f, 0, 0.0f));
-    //model = glm::rotate(model, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
-    //model = glm::scale(model, glm::vec3(2.0f, 2.0f, 2.0f));
-//
-    //glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
-//
-    //CoreRuntime::Temporary_StaticMeshModel tempModel;
-    //tempModel.model = glm::transpose(model);
-    //tempModel.normal = normalMatrix;
-//
-    //CoreRuntime::Temporary_Material material;
-    //material.shaders = { "base.vert", "unlit.frag" };
-//
-    //m_currentScene->Temporary_AddStaticMesh(tempModel, material, vikingRoomMesh, vikingRoomTexture);
+    AssetManager::KSoftAssetRef<CoreObject::StaticMesh> softVikingRoomMesh = Core::KEngine::Get().GetAsset<CoreObject::StaticMesh>("viking_room");
+    AssetManager::KSoftAssetRef<CoreObject::Texture2D> softVikingRoomTexture = Core::KEngine::Get().GetAsset<CoreObject::Texture2D>("texture");
+
+    Core::KSharedPtr<CoreObject::StaticMesh> vikingRoomMesh = softVikingRoomMesh.Get();
+    Core::KSharedPtr<CoreObject::Texture2D> vikingRoomTexture = softVikingRoomTexture.Get();
+
+    glm::mat4 model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(0.0f, 0.0f, -5.0f));
+    model = glm::rotate(model, glm::radians(90.f), glm::vec3(1.0f, 0, 0.0f));
+    model = glm::rotate(model, glm::radians(180.f), glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::scale(model, glm::vec3(2.0f, 2.0f, 2.0f));
+
+    glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
+
+    CoreRuntime::Temporary_StaticMeshModel tempModel;
+    tempModel.model = glm::transpose(model);
+    tempModel.normal = normalMatrix;
+
+    CoreRuntime::Temporary_Material material;
+    material.shaders = { "base.vert", "unlit.frag" };
+
+    m_currentScene->Temporary_AddStaticMesh(tempModel, material, vikingRoomMesh, vikingRoomTexture);
 }
 
 END_NAMESPACE_KAYOU

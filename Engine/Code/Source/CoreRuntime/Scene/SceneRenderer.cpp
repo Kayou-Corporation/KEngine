@@ -4,6 +4,8 @@
 #include "RHI/API/PipelineCommon.hpp"
 #include "RHI/API/DescriptorPool.hpp"
 
+#include "Scene/SceneShadersCache.hpp"
+
 BEGIN_NAMESPACE_CORERUNTIME
 
 void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* rendererShadersDataTable)
@@ -59,15 +61,16 @@ void SceneRenderer::PrepareSceneDraw()
 
 void SceneRenderer::CreateContextResources()
 {
+    //ResourceID globalPosID = m_resourceIdAllocator.Allocate();
     ResourceReference globalPositionsReference
     {
         GLOBALLAYOUT_LAYOUT_POSITIONS,
 
-        m_currentId,
+        m_resourceIdAllocator.Allocate(),
 
         ResourceScope::Context,
 
-        CacheType::DescriptorSetArray,
+        ResourceType::DescriptorSetArray,
 
         {
             SubResourceReference
@@ -80,22 +83,20 @@ void SceneRenderer::CreateContextResources()
         },
 
         "SceneRenderer",
-        0
+        m_weakSceneReference->GetContextID()
     };
     m_contextResources.push_back(globalPositionsReference);
     m_currentSceneShadersCache->CreateResourceCache(globalPositionsReference, GLOBALLAYOUT_SHADER_NAME);
-
-    GenerateNextId();
 
     ResourceReference globalTexturesReference
    {
        GLOBALLAYOUT_LAYOUT_TEXTURES,
 
-       m_currentId,
+       m_resourceIdAllocator.Allocate(),
 
        ResourceScope::Context,
 
-       CacheType::DescriptorSetArray,
+       ResourceType::DescriptorSetArray,
 
        {
            SubResourceReference
@@ -108,22 +109,20 @@ void SceneRenderer::CreateContextResources()
        },
 
        "SceneRenderer",
-       0
+       m_weakSceneReference->GetContextID()
    };
     m_currentSceneShadersCache->CreateResourceCache(globalTexturesReference, GLOBALLAYOUT_SHADER_NAME);
     m_contextResources.push_back(globalTexturesReference);
-
-    GenerateNextId();
 
     ResourceReference globalSamplersReference
    {
        GLOBALLAYOUT_LAYOUT_SAMPLERS,
 
-       m_currentId,
+       m_resourceIdAllocator.Allocate(),
 
        ResourceScope::Context,
 
-       CacheType::DescriptorSetArray,
+       ResourceType::DescriptorSetArray,
 
        {
            SubResourceReference
@@ -136,24 +135,17 @@ void SceneRenderer::CreateContextResources()
        },
 
        "SceneRenderer",
-       0
+       m_weakSceneReference->GetContextID()
    };
     m_currentSceneShadersCache->CreateResourceCache(globalSamplersReference, GLOBALLAYOUT_SHADER_NAME);
     m_contextResources.push_back(globalSamplersReference);
 
-    GenerateNextId();
 }
 
 void SceneRenderer::DestroyContextResources()
 {
 
-
     m_contextResources.clear();
-}
-
-void SceneRenderer::GenerateNextId()
-{
-    m_currentId++;
 }
 
 END_NAMESPACE_CORERUNTIME

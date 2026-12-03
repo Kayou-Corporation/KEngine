@@ -5,6 +5,7 @@
 #include "Engine/KEngine.hpp"
 #include "Scene/Scene.hpp"
 #include "Scene/SceneRenderer.hpp"
+#include "Renderer3D/ShadersDataTable.hpp"
 
 BEGIN_NAMESPACE_CORERUNTIME
 
@@ -47,7 +48,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
     m_cache.push_back(cache);
 
     // If the resource is a descriptor
-    if (resource.resourceType == CacheType::DescriptorSet || resource.resourceType == CacheType::DescriptorSetArray)
+    if (resource.resourceType == ResourceType::DescriptorSet || resource.resourceType == ResourceType::DescriptorSetArray)
     {
         const std::vector<SubResourceReference>& resourceSubResources = resource.subResources;
 
@@ -55,7 +56,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
         Core::DescriptorSetLayoutHandle match;
         for (const Core::DescriptorSetLayoutHandle& layout : shaderData.descriptorSetLayouts)
         {
-            if (layout->GetAsArray() && resource.resourceType == CacheType::DescriptorSetArray)
+            if (layout->GetAsArray() && resource.resourceType == ResourceType::DescriptorSetArray)
             {
                 const std::vector<Core::Binding>& layoutBidings = layout->GetShaderBindings();
 
@@ -82,7 +83,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                 break;
 
             }
-            else if (!layout->GetAsArray() && resource.resourceType == CacheType::DescriptorSet)
+            else if (!layout->GetAsArray() && resource.resourceType == ResourceType::DescriptorSet)
             {
                 const std::vector<Core::Binding>& layoutBidings = layout->GetShaderBindings();
 
@@ -117,7 +118,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
             Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
 
 
-            if (resource.resourceType == CacheType::DescriptorSetArray)
+            if (resource.resourceType == ResourceType::DescriptorSetArray)
             {
                 std::unordered_map<Core::DescriptorType, uint32_t> descriptorTypeCounts;
                 const std::vector<Core::Binding>& layoutBindings = match->GetShaderBindings();
@@ -133,7 +134,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 
                 Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
             }
-            else if (resource.resourceType == CacheType::DescriptorSet)
+            else if (resource.resourceType == ResourceType::DescriptorSet)
             {
                 Core::DescriptorSetHandle descriptor = device->CreateDescriptorSet(match, m_globalPool);
             }
