@@ -838,7 +838,7 @@ void VulkanDevice::DestroyDescriptorSet(DescriptorSetHandle descriptorSet, Descr
 	VK_CHECK_VOID(m_handle.freeDescriptorSets(vkPool, { vkDescriptorSet }), "Can't Destroy descriptor set");
 }
 
-void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
+void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstElement, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -858,7 +858,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pBufferInfo = &bufferInfo;
@@ -870,7 +870,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 	}
 }
 
-void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
+void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstElement, BufferHandle RHIBuffer, uint32_t offset, uint32_t range)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -890,7 +890,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pBufferInfo = &bufferInfo;
@@ -902,7 +902,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 	}
 }
 
-void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, ImageHandle RHIImage, SamplerHandle RHISampler)
+void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstElement, ImageHandle RHIImage, SamplerHandle RHISampler)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -935,7 +935,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, s
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pImageInfo = &imageInfo;
@@ -947,7 +947,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, s
 	}
 }
 
-void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, ImageHandle RHIImage, SamplerHandle RHISampler)
+void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstElement, ImageHandle RHIImage, SamplerHandle RHISampler)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -979,7 +979,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, u
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pImageInfo = &imageInfo;
@@ -991,7 +991,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, u
 	}
 }
 
-void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, SamplerHandle RHISampler)
+void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet, std::string name, DescriptorType type, uint32_t dstElement, SamplerHandle RHISampler)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -1009,7 +1009,7 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pImageInfo = &imageInfo;
@@ -1021,7 +1021,7 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 	}
 }
 
-void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, SamplerHandle RHISampler)
+void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet, uint32_t index, DescriptorType type, uint32_t dstElement, SamplerHandle RHISampler)
 {
 	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
 
@@ -1039,7 +1039,7 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 			vk::WriteDescriptorSet write{};
 			write.dstSet = descriptorSet;
 			write.dstBinding = vulkanBinding.binding.binding;
-			write.dstArrayElement = 0;
+			write.dstArrayElement = dstElement;
 			write.descriptorType = vulkanBinding.binding.descriptorType;
 			write.descriptorCount = 1;
 			write.pImageInfo = &imageInfo;
