@@ -69,12 +69,13 @@ private:
     std::vector<uint32_t> m_freeIndices;
 };
 
-//struct EntityTag {};
-//struct BufferTag {};
-//struct TextureTag {};
-//
-//using EntityID  = KHandle<EntityTag>;
-//using BufferID  = KHandle<BufferTag>;
-//using TextureID = KHandle<TextureTag>;
-
 END_NAMESPACE_CORE
+
+template<typename Tag>
+struct std::hash<Kayou::Core::KHandle<Tag>>
+{
+    std::size_t operator()(const Kayou::Core::KHandle<Tag>& handle) const noexcept
+    {
+        return std::hash<uint32_t>{}(handle.raw);
+    }
+};

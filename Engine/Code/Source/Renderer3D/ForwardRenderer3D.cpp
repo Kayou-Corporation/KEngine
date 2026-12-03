@@ -51,7 +51,7 @@ void ForwardRenderer3D::CreateShaderTable()
 
     ShaderEntry baseUnlitVertex =
     {
-        "base.vert",
+        "forwardSharedRendering.vert",
         Core::ShaderStage::Vertex,
         true,
         false
@@ -60,7 +60,7 @@ void ForwardRenderer3D::CreateShaderTable()
 
     ShaderEntry baseUnlitFragment =
     {
-        "base.frag",
+        "forwardSharedRendering.frag",
         Core::ShaderStage::Fragment,
         true,
         false

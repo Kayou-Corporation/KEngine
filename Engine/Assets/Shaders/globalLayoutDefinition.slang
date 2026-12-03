@@ -46,15 +46,6 @@ struct ParticleData
 };
 ParameterBlock<ParticleData> particleData;
 
-//struct PushConstants
-//{
-//     int textureID;
-//     int modelID;
-//}
-//
-//[push_constant]
-//ConstantBuffer<PushConstants> pushConstants;
-
 struct TextureHeap
 {
     Texture2D textures[];
@@ -63,7 +54,7 @@ ParameterBlock<TextureHeap> globalTextures;
 
 struct ModelHeap
 {
-    StructuredBuffer<Object> models[];
+    StructuredBuffer<Object> models;
 };
 ParameterBlock<ModelHeap> globalModels;
 
@@ -78,7 +69,7 @@ struct PushConstants
      int textureID;
      int modelID;
      int samplerID;
-}
+};
 
 [push_constant]
 PushConstants pc;

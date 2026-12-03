@@ -28,6 +28,7 @@ SceneShadersCache::SceneShadersCache()
             { Core::DescriptorType::Sampler,               64 },
         };
     m_globalPool = device->CreateDescriptorPool(poolSpecs);
+    m_cache.reserve(64);
 }
 
 void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, const std::string &shaderName)
@@ -39,13 +40,6 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
     }
 
     const Renderer3D::ShaderBindingData& shaderData = m_dataTable->GetShaderBindingData(shaderName);
-
-    ShaderCache cache;
-    cache.name = resource.resourceName;
-    cache.ID = resource.resourceID;
-    cache.type = resource.resourceType;
-    cache.shaderSource = shaderName;
-    m_cache.push_back(cache);
 
     // If the resource is a descriptor
     if (resource.resourceType == ResourceType::DescriptorSet || resource.resourceType == ResourceType::DescriptorSetArray)
@@ -117,9 +111,16 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
         {
             Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
 
+            // Actual cache creation
+            ShaderCache cache;
+            cache.name = resource.resourceName;
+            cache.ID = resource.resourceID;
+            cache.type = resource.resourceType;
+            cache.shaderSource = shaderName;
 
             if (resource.resourceType == ResourceType::DescriptorSetArray)
             {
+                // Pool creation :
                 std::unordered_map<Core::DescriptorType, uint32_t> descriptorTypeCounts;
                 const std::vector<Core::Binding>& layoutBindings = match->GetShaderBindings();
                 for (const Core::Binding& binding : layoutBindings)
@@ -133,10 +134,23 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                 poolSpecs.poolForArray = true;
 
                 Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
+                m_specialResourcesPool[resource.resourceID] = pool;
+
+                Core::DescriptorSetArrayHandle descriptorArray = device->CreateDescriptorSetArray(match, pool, MAX_DESCRIPTORSETARRAY_SIZE);
+                cache.descriptorSetArray = descriptorArray;
+                cache.descriptorSets = nullptr;
+
+                m_cache.push_back(cache);
+                m_cacheMap[resource.resourceID] = m_cache.size() - 1;
             }
             else if (resource.resourceType == ResourceType::DescriptorSet)
             {
                 Core::DescriptorSetHandle descriptor = device->CreateDescriptorSet(match, m_globalPool);
+                cache.descriptorSets = descriptor;
+                cache.descriptorSetArray = nullptr;
+
+                m_cache.push_back(cache);
+                m_cacheMap[resource.resourceID] = m_cache.size() - 1;
             }
         }
     }
