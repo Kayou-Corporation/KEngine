@@ -12,12 +12,13 @@ BEGIN_NAMESPACE_3DRENDERER
 ForwardRenderer3D::ForwardRenderer3D(uint32_t frameInFlight)
     : Renderer3D(frameInFlight)
 {
-
+    SetupRenderer();
 }
 
 ForwardRenderer3D::~ForwardRenderer3D()
 {
     // Destructor of parent should be automaticely called
+    CleanupRenderer();
 }
 
 // ----------- Setup ----------------- //

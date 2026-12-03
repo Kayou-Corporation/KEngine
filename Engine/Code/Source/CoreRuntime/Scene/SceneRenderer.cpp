@@ -23,7 +23,8 @@ void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* render
     m_weakSceneReference = scene;
     m_rendererShadersDataTable = rendererShadersDataTable;
 
-    m_currentSceneShadersCache = Core::KUniquePtr<SceneShadersCache>();
+    m_currentSceneShadersCache = Core::MakeUnique<SceneShadersCache>();
+    m_currentSceneShadersCache->SetDataTable(m_rendererShadersDataTable);
     //m_currentSceneResourcesCache = Core::KUniquePtr<SceneResourcesCache>();
 
     CreateContextResources();
@@ -34,7 +35,9 @@ void SceneRenderer::CloseScene()
 {
     DestroyContextResources();
 
+    m_currentSceneShadersCache->InvalidateDataTable();
     m_currentSceneShadersCache.Reset();
+
     m_weakSceneReference = nullptr;
 }
 

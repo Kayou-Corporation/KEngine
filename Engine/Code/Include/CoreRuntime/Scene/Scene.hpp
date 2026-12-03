@@ -8,8 +8,8 @@
 #include "Memory/KSharedPtr.hpp"
 #include "glm/glm.hpp"
 
-#include "CoreObject/StaticMesh.hpp"
-#include "CoreObject/Texture2D.hpp"
+#include "StaticMesh.hpp"
+#include "Texture2D.hpp"
 
 BEGIN_NAMESPACE_CORERUNTIME
 

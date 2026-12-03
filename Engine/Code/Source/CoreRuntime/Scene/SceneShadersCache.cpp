@@ -1,5 +1,7 @@
 ﻿#include "Scene/SceneShadersCache.hpp"
 
+#include <winsock2.h>
+
 #include "Engine/KEngine.hpp"
 #include "Scene/Scene.hpp"
 #include "Scene/SceneRenderer.hpp"
@@ -63,14 +65,16 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                     continue;
                 }
 
+                bool matchBinding = false;
                 for (uint32_t i = 0; i < resourceSubResources.size(); ++i)
                 {
-                    bool matchBinding = MatchResourceWithBinding(layoutBidings[i], true, resourceSubResources[i]);
+                    matchBinding = MatchResourceWithBinding(layoutBidings[i], true, resourceSubResources[i]);
 
-                    if (!matchBinding)
-                    {
-                        continue;
-                    }
+                }
+
+                if (!matchBinding)
+                {
+                    continue;
                 }
 
                 foundMatch = true;
@@ -140,6 +144,11 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 bool SceneShadersCache::MatchResourceWithBinding(Core::Binding binding, bool isBindingArray, const SubResourceReference &resource)
 {
     if (binding.type != resource.bindingType)
+    {
+        return false;
+    }
+
+    if (binding.name != resource.subResourceName)
     {
         return false;
     }
