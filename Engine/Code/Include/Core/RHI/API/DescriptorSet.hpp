@@ -18,12 +18,12 @@ public:
 
     KAPI std::string GetName() const {return m_name; }
 
-    KAPI const std::vector<Binding>& GetBindings() const { return m_bindings; }
+    KAPI const std::vector<Binding>& GetBindings() const { return m_shadersBindings; }
 
 protected:
     std::string m_name;
 
-    std::vector<Binding> m_bindings;
+    std::vector<Binding> m_shadersBindings;
     bool hasBoundless = false;
 };
 

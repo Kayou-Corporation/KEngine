@@ -861,6 +861,8 @@ DescriptorSetHandle VulkanDevice::CreateDescriptorSet(DescriptorSetLayoutHandle 
 		}
 	}
 	RHIVulkanDescriptorSet->SetBindings(bindings);
+	const std::vector<Binding>& RHIShaderBindings = RHIVulkanLayout->GetShaderBindings();
+	RHIVulkanDescriptorSet->SetRHIBindings(RHIShaderBindings);
 
 	vk::DescriptorPool vkPool = RHIVulkanPool->GetHandle();
 	vk::DescriptorSetLayout vkLayout = RHIVulkanLayout->GetHandle();

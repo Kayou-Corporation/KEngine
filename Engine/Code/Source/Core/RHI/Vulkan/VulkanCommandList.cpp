@@ -2,6 +2,7 @@
 
 #include "RHI/Vulkan/VulkanBuffer.hpp"
 #include "RHI/Vulkan/VulkanComputePipeline.hpp"
+#include "RHI/Vulkan/VulkanDescriptorSet.hpp"
 #include "RHI/Vulkan/VulkanDevice.hpp"
 #include "RHI/Vulkan/VulkanImage.hpp"
 #include "RHI/Vulkan/VulkanRenderpass.hpp"
@@ -62,30 +63,30 @@ void VulkanCommandList::EndRendering()
 }
 
 //----------- Bind --------------//
-//void VulkanCommandList::BindDescriptorSet(PipelineLayoutHandle RHIPipelineLayout, std::string layoutName, StandaloneDescriptorSetHandle RHIDescriptorSet, PipelineBindPoint RHIBindPoint)
-//{
-//	Core::KSharedPtr<VulkanPipelineLayout> RHVulkanIPipelineLayout = StaticCast<VulkanPipelineLayout>(RHIPipelineLayout);
-//	Core::KSharedPtr<VulkanStandaloneDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanStandaloneDescriptorSet>(RHIDescriptorSet);
-//
-//	vk::PipelineLayout pipelineLayout = RHVulkanIPipelineLayout->GetHandle();
-//	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-//	vk::PipelineBindPoint bindPoint = TranslateToVulkan(RHIBindPoint);
-//	uint32_t layoutIndex = RHVulkanIPipelineLayout->GetDescriptorSetLayoutIndex(layoutName);
-//
-//	m_handle->cmdBuffer.bindDescriptorSets(bindPoint, pipelineLayout, layoutIndex, 1,&descriptorSet, 0, nullptr);
-//}
-//
-//void VulkanCommandList::BindDescriptorSet(PipelineLayoutHandle RHIPipelineLayout, uint32_t layoutIndex, StandaloneDescriptorSetHandle RHIDescriptorSet, PipelineBindPoint RHIBindPoint)
-//{
-//	Core::KSharedPtr<VulkanPipelineLayout> RHVulkanIPipelineLayout = StaticCast<VulkanPipelineLayout>(RHIPipelineLayout);
-//	Core::KSharedPtr<VulkanStandaloneDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanStandaloneDescriptorSet>(RHIDescriptorSet);
-//
-//	vk::PipelineLayout pipelineLayout = RHVulkanIPipelineLayout->GetHandle();
-//	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
-//	vk::PipelineBindPoint bindPoint = TranslateToVulkan(RHIBindPoint);
-//
-//	m_handle->cmdBuffer.bindDescriptorSets(bindPoint, pipelineLayout, layoutIndex, 1, &descriptorSet, 0, nullptr);
-//}
+void VulkanCommandList::BindDescriptorSet(PipelineLayoutHandle RHIPipelineLayout, std::string layoutName, DescriptorSetHandle RHIDescriptorSet, PipelineBindPoint RHIBindPoint)
+{
+	Core::KSharedPtr<VulkanPipelineLayout> RHVulkanIPipelineLayout = StaticCast<VulkanPipelineLayout>(RHIPipelineLayout);
+	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
+
+	vk::PipelineLayout pipelineLayout = RHVulkanIPipelineLayout->GetHandle();
+	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
+	vk::PipelineBindPoint bindPoint = TranslateToVulkan(RHIBindPoint);
+	uint32_t layoutIndex = RHVulkanIPipelineLayout->GetDescriptorSetLayoutIndex(layoutName);
+
+	m_handle->cmdBuffer.bindDescriptorSets(bindPoint, pipelineLayout, layoutIndex, 1,&descriptorSet, 0, nullptr);
+}
+
+void VulkanCommandList::BindDescriptorSet(PipelineLayoutHandle RHIPipelineLayout, uint32_t layoutIndex, DescriptorSetHandle RHIDescriptorSet, PipelineBindPoint RHIBindPoint)
+{
+	Core::KSharedPtr<VulkanPipelineLayout> RHVulkanIPipelineLayout = StaticCast<VulkanPipelineLayout>(RHIPipelineLayout);
+	Core::KSharedPtr<VulkanDescriptorSet> RHIVulkanDescriptorSet = StaticCast<VulkanDescriptorSet>(RHIDescriptorSet);
+
+	vk::PipelineLayout pipelineLayout = RHVulkanIPipelineLayout->GetHandle();
+	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
+	vk::PipelineBindPoint bindPoint = TranslateToVulkan(RHIBindPoint);
+
+	m_handle->cmdBuffer.bindDescriptorSets(bindPoint, pipelineLayout, layoutIndex, 1, &descriptorSet, 0, nullptr);
+}
 
 void VulkanCommandList::BindVertexBuffer(BufferHandle RHIVertexBuffer, uint32_t offset)
 {

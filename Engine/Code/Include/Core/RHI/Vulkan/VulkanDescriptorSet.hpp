@@ -17,6 +17,7 @@ public:
 
     void SetHanlde(vk::DescriptorSet descriptorSet) { m_handle = descriptorSet; }
     void SetBindings(std::vector<VulkanBinding>& bindings) { m_bindings = bindings; }
+    void SetRHIBindings(const std::vector<Binding>& bindings) { m_shadersBindings = bindings; }
 
     vk::DescriptorSet GetHandle() { return m_handle; }
     std::vector<VulkanBinding> GetAllBindings() { return m_bindings; }
