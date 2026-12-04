@@ -529,16 +529,18 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 	std::vector<DescriptorSetLayoutHandle> RHIDescriptors;
 
 	std::vector<Descriptor> SLANGShaderDescriptors = RHIShader->GetDescriptors();
-	for (const Descriptor& SLANGDescriptor : SLANGShaderDescriptors)
+	for (const Descriptor &SLANGDescriptor: SLANGShaderDescriptors)
 	{
 		Core::KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanDescriptor = Core::MakeShared<VulkanDescriptorSetLayout>();
 		RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 		RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
-		std::vector<Binding> shaderBindings = SLANGDescriptor.bindings;
-		RHIVulkanDescriptor->SetShaderBinding(shaderBindings);
+		RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
 
+		std::vector<vk::DescriptorBindingFlags> bindingFlags;
+		bindingFlags.reserve(SLANGDescriptor.bindings.size());
 		bool foundBoundless = false;
-		for (const Binding& SLANGBinding : SLANGDescriptor.bindings)
+
+		for (const Binding &SLANGBinding: SLANGDescriptor.bindings)
 		{
 			VulkanBinding binding;
 			binding.name = SLANGBinding.name;
@@ -556,34 +558,39 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 
 			if (SLANGBinding.isBindlessArray)
 			{
+				bindingFlags.push_back(
+					vk::DescriptorBindingFlagBits::ePartiallyBound |
+					vk::DescriptorBindingFlagBits::eUpdateAfterBind |
+					vk::DescriptorBindingFlagBits::eVariableDescriptorCount
+				);
 				foundBoundless = true;
+			} else
+			{
+				bindingFlags.push_back({});
 			}
 		}
 
-		std::vector<vk::DescriptorSetLayoutBinding>& allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
-
+		std::vector<vk::DescriptorSetLayoutBinding> &allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
 
 		vk::DescriptorSetLayoutCreateInfo createInfo{};
 		createInfo.flags = {};
 		createInfo.bindingCount = static_cast<uint32_t>(allBindings.size());
 		createInfo.pBindings = allBindings.data();
 
-		// For descriptor indexing
+		vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
 		if (foundBoundless)
 		{
-			vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-			vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-			flagsInfo.bindingCount = 1;
-			flagsInfo.pBindingFlags = &bindingFlags;
+			flagsInfo.bindingCount = static_cast<uint32_t>(bindingFlags.size());
+			flagsInfo.pBindingFlags = bindingFlags.data();
 
 			createInfo.pNext = &flagsInfo;
 			createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
 
-			RHIVulkanDescriptor->SetAsArray(true);
+			RHIVulkanDescriptor->SetHasBoundless(true);
 		}
 
-		vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
+		vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo),
+		                                                 "Couldn't create DescriptorSetLayout");
 		RHIVulkanDescriptor->SetHandle(layout);
 
 		RHIDescriptors.push_back(RHIVulkanDescriptor);
@@ -594,19 +601,20 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 
 DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle RHIShader, std::string name)
 {
-	Core::KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanDescriptor = Core::MakeShared<VulkanDescriptorSetLayout>();
-
 	std::vector<Descriptor> SLANGShaderDescriptors = RHIShader->GetDescriptors();
 	for (const Descriptor& SLANGDescriptor : SLANGShaderDescriptors)
 	{
 		if (SLANGDescriptor.name == name)
 		{
+			Core::KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanDescriptor = Core::MakeShared<VulkanDescriptorSetLayout>();
 			RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 			RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
-			std::vector<Binding> shaderBindings = SLANGDescriptor.bindings;
-			RHIVulkanDescriptor->SetShaderBinding(shaderBindings);
+			RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
 
+			std::vector<vk::DescriptorBindingFlags> bindingFlags;
+			bindingFlags.reserve(SLANGDescriptor.bindings.size());
 			bool foundBoundless = false;
+
 			for (const Binding& SLANGBinding : SLANGDescriptor.bindings)
 			{
 				VulkanBinding binding;
@@ -625,56 +633,66 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 
 				if (SLANGBinding.isBindlessArray)
 				{
+					bindingFlags.push_back(
+						vk::DescriptorBindingFlagBits::ePartiallyBound |
+						vk::DescriptorBindingFlagBits::eUpdateAfterBind |
+						vk::DescriptorBindingFlagBits::eVariableDescriptorCount
+					);
 					foundBoundless = true;
+				}
+				else
+				{
+					bindingFlags.push_back({});
 				}
 			}
 
-			std::vector<vk::DescriptorSetLayoutBinding> allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
+			std::vector<vk::DescriptorSetLayoutBinding>& allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
 
 			vk::DescriptorSetLayoutCreateInfo createInfo{};
+			createInfo.flags = {};
 			createInfo.bindingCount = static_cast<uint32_t>(allBindings.size());
 			createInfo.pBindings = allBindings.data();
 
-			// For descriptor indexing
+			vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
 			if (foundBoundless)
 			{
-				vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-				vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-				flagsInfo.bindingCount = 1;
-				flagsInfo.pBindingFlags = &bindingFlags;
+				flagsInfo.bindingCount = static_cast<uint32_t>(bindingFlags.size());
+				flagsInfo.pBindingFlags = bindingFlags.data();
 
 				createInfo.pNext = &flagsInfo;
 				createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
 
-				RHIVulkanDescriptor->SetAsArray(true);
+				RHIVulkanDescriptor->SetHasBoundless(true);
 			}
 
-			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
+			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Couldn't create DescriptorSetLayout");
 			RHIVulkanDescriptor->SetHandle(layout);
 
-			break;
+			return RHIVulkanDescriptor;
 		}
 	}
 
-	return RHIVulkanDescriptor;
+	spdlog::error("VulkanDevice::CreateDescriptorSetLayout : DescriptorSetLayout '{}' not found in shader", name);
+	return nullptr;
 }
 
 DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle RHIShader, uint32_t index)
 {
-	Core::KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanDescriptor = Core::MakeShared<VulkanDescriptorSetLayout>();
-
 	std::vector<Descriptor> SLANGShaderDescriptors = RHIShader->GetDescriptors();
+
 	for (const Descriptor& SLANGDescriptor : SLANGShaderDescriptors)
 	{
 		if (SLANGDescriptor.index == index)
 		{
+			Core::KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanDescriptor = Core::MakeShared<VulkanDescriptorSetLayout>();
 			RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 			RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
-			std::vector<Binding> shaderBindings = SLANGDescriptor.bindings;
-			RHIVulkanDescriptor->SetShaderBinding(shaderBindings);
-			
+			RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
+
+			std::vector<vk::DescriptorBindingFlags> bindingFlags;
+			bindingFlags.reserve(SLANGDescriptor.bindings.size());
 			bool foundBoundless = false;
+
 			for (const Binding& SLANGBinding : SLANGDescriptor.bindings)
 			{
 				VulkanBinding binding;
@@ -693,39 +711,47 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 
 				if (SLANGBinding.isBindlessArray)
 				{
+					bindingFlags.push_back(
+						vk::DescriptorBindingFlagBits::ePartiallyBound |
+						vk::DescriptorBindingFlagBits::eUpdateAfterBind |
+						vk::DescriptorBindingFlagBits::eVariableDescriptorCount
+					);
 					foundBoundless = true;
+				}
+				else
+				{
+					bindingFlags.push_back({});
 				}
 			}
 
-			std::vector<vk::DescriptorSetLayoutBinding> allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
+			std::vector<vk::DescriptorSetLayoutBinding>& allBindings = RHIVulkanDescriptor->GetAllVulkanBindings();
 
 			vk::DescriptorSetLayoutCreateInfo createInfo{};
+			createInfo.flags = {};
 			createInfo.bindingCount = static_cast<uint32_t>(allBindings.size());
 			createInfo.pBindings = allBindings.data();
 
-			// For descriptor indexing
+			vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
 			if (foundBoundless)
 			{
-				vk::DescriptorBindingFlags bindingFlags = vk::DescriptorBindingFlagBits::ePartiallyBound | vk::DescriptorBindingFlagBits::eUpdateAfterBind | vk::DescriptorBindingFlagBits::eVariableDescriptorCount;
-
-				vk::DescriptorSetLayoutBindingFlagsCreateInfo flagsInfo{};
-				flagsInfo.bindingCount = 1;
-				flagsInfo.pBindingFlags = &bindingFlags;
+				flagsInfo.bindingCount = static_cast<uint32_t>(bindingFlags.size());
+				flagsInfo.pBindingFlags = bindingFlags.data();
 
 				createInfo.pNext = &flagsInfo;
 				createInfo.flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool;
 
-				RHIVulkanDescriptor->SetAsArray(true);
+				RHIVulkanDescriptor->SetHasBoundless(true);
 			}
 
-			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Coundn't create DescriptorSetLayout");
+			vk::DescriptorSetLayout layout = VK_CHECK_RESULT(m_handle.createDescriptorSetLayout(createInfo), "Couldn't create DescriptorSetLayout");
 			RHIVulkanDescriptor->SetHandle(layout);
 
-			break;
+			return RHIVulkanDescriptor;
 		}
 	}
 
-	return RHIVulkanDescriptor;
+	spdlog::error("VulkanDevice::CreateDescriptorSetLayout : DescriptorSetLayout '{}' not found in shader", index);
+	return nullptr;
 }
 
 void VulkanDevice::DestroyDescriptorSetsLayouts(std::vector<DescriptorSetLayoutHandle> RHIDescriptors)

@@ -16,18 +16,18 @@ public:
 
 	KAPI std::string GetName() const { return m_descriptorName; }
 	KAPI uint32_t GetIndex() const { return m_descriptorIndex; }
-	KAPI bool GetAsArray() const { return asArray; }
+	KAPI bool GetHasBoundless() const { return hasBoundless; }
 	KAPI const std::vector<Binding>& GetShaderBindings() const { return m_shaderBindings; }
 
 	KAPI void SetName(std::string name) { m_descriptorName = name; }
 	KAPI void SetIndex(uint32_t index) { m_descriptorIndex = index; }
-	KAPI void SetAsArray(bool array) { asArray = array; }
+	KAPI void SetHasBoundless(bool array) { hasBoundless = array; }
 	KAPI void SetShaderBinding(const std::vector<Binding>& bindings) { m_shaderBindings = bindings; }
 
 protected:
 	std::string m_descriptorName;
 	uint32_t m_descriptorIndex;
-	bool asArray = false;
+	bool hasBoundless = false;
 	std::vector<Binding> m_shaderBindings;
 };
 

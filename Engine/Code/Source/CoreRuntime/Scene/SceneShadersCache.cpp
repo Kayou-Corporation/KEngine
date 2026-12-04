@@ -50,7 +50,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
         Core::DescriptorSetLayoutHandle match;
         for (const Core::DescriptorSetLayoutHandle& layout : shaderData.descriptorSetLayouts)
         {
-            if (layout->GetAsArray() && resource.resourceType == ResourceType::DescriptorSetArray)
+            if (layout->GetHasBoundless() && resource.resourceType == ResourceType::DescriptorSetArray)
             {
                 const std::vector<Core::Binding>& layoutBidings = layout->GetShaderBindings();
 
@@ -77,7 +77,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                 break;
 
             }
-            else if (!layout->GetAsArray() && resource.resourceType == ResourceType::DescriptorSet)
+            else if (!layout->GetHasBoundless() && resource.resourceType == ResourceType::DescriptorSet)
             {
                 const std::vector<Core::Binding>& layoutBidings = layout->GetShaderBindings();
 
