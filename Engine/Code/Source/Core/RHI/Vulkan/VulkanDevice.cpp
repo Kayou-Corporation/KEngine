@@ -21,6 +21,7 @@
 #include "RHI/Vulkan/VulkanComputePipeline.hpp"
 #include "RHI/Vulkan/VulkanDescriptorPool.hpp"
 #include "RHI/Vulkan/VulkanDescriptorSet.hpp"
+#include "RHI/Vulkan/VulkanPushConstant.hpp"
 
 
 // TODO : Maybe do more cleanup (Review extension system and constant validation for format usage)
@@ -776,10 +777,10 @@ PushConstantLayoutHandle VulkanDevice::CreatePushConstantLayout(ShaderHandle RHI
 {
 	Core::KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstants = Core::MakeShared<VulkanPushConstantLayout>();
 
-	std::vector<PushConstant> SLANGShaderPushConstants = RHIShader->GetPushConstants();
+	std::vector<PushConstantDescription> SLANGShaderPushConstants = RHIShader->GetPushConstants();
 	if (!SLANGShaderPushConstants.empty())
 	{
-		const PushConstant globalStruct = SLANGShaderPushConstants[0];
+		const PushConstantDescription globalStruct = SLANGShaderPushConstants[0];
 		RHIVulkanPushConstants->SetName(globalStruct.name);
 		RHIVulkanPushConstants->SetSize(static_cast<uint32_t>(globalStruct.size));
 		RHIVulkanPushConstants->SetStage(globalStruct.stage);
@@ -1101,6 +1102,49 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 			break;
 		}
 	}
+}
+
+// -------------- PushConstant -------------- //
+PushConstantHandle VulkanDevice::CreatePushConstant(PushConstantLayoutHandle layout)
+{
+	KSharedPtr<VulkanPushConstant> RHIVulkanPushConstant = Core::MakeShared<VulkanPushConstant>();
+
+	KSharedPtr<VulkanPushConstantLayout> RHIVulkanLayout = StaticCast<VulkanPushConstantLayout>(layout);
+
+	const std::vector<VulkanConstant>& vkConstants = RHIVulkanLayout->GetAllConstants();
+
+	std::vector<PushConstantRange> pushConstants;
+	uint32_t totalSize = 0;
+	for (const VulkanConstant& vkConstant : vkConstants)
+	{
+		PushConstantRange pushConstant;
+		pushConstant.constantName = vkConstant.constantName;
+		pushConstant.constantSize = vkConstant.size;
+		pushConstant.constantOffset = vkConstant.offset;
+		pushConstants.push_back(pushConstant);
+
+		totalSize += vkConstant.size;
+	}
+
+	RHIVulkanPushConstant->SetTotalSize(totalSize);
+	RHIVulkanPushConstant->SetRange(pushConstants);
+
+	return RHIVulkanPushConstant;
+}
+
+void VulkanDevice::DestroyPushConstant(PushConstantHandle pushConstant)
+{
+	KSharedPtr<VulkanPushConstant> RHIVulkanPushConstant = StaticCast<VulkanPushConstant>(pushConstant);
+	RHIVulkanPushConstant->SetRange({});
+	RHIVulkanPushConstant->SetTotalSize(0);
+	RHIVulkanPushConstant->SetRawData(nullptr);
+}
+
+void VulkanDevice::SetPushConstant(PushConstantHandle pushConstant, void *data, uint32_t size)
+{
+	KSharedPtr<VulkanPushConstant> RHIVulkanPushConstant = StaticCast<VulkanPushConstant>(pushConstant);
+	RHIVulkanPushConstant->SetRawData(data);
+	RHIVulkanPushConstant->SetTotalSize(size);
 }
 
 // -------------- Pipeline Layout -------------- //

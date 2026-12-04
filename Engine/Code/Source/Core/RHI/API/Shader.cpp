@@ -297,7 +297,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
     uint32_t trueSetCount = 0;
 
     std::map<uint32_t, Descriptor> descriptorMap;
-    std::map<uint32_t, PushConstant> pushConstantMap;
+    std::map<uint32_t, PushConstantDescription> pushConstantMap;
     uint32_t pushConstantIdx = 0;
 
     for (uint32_t i = 0; i < count; ++i)
@@ -382,7 +382,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
             uint32_t size = static_cast<uint32_t>(elementTypeLayout->getSize());
             uint32_t offset = static_cast<uint32_t>(field->getOffset());
 
-            PushConstant& pushConstant = pushConstantMap[pushConstantIdx];
+            PushConstantDescription& pushConstant = pushConstantMap[pushConstantIdx];
             pushConstant.name = name;
             pushConstant.size = size;
             pushConstant.offset = offset;
@@ -403,7 +403,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
 
                 uint32_t subfieldOffset = static_cast<uint32_t>(subField->getOffset(SLANG_PARAMETER_CATEGORY_UNIFORM));
 
-                PushConstant& subfieldPushConstant = pushConstantMap[pushConstantIdx];
+                PushConstantDescription& subfieldPushConstant = pushConstantMap[pushConstantIdx];
                 subfieldPushConstant.name = subfieldName;
                 subfieldPushConstant.size = subfieldSize;
                 subfieldPushConstant.offset = subfieldOffset;
@@ -454,7 +454,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
         descriptors.push_back(snd);
     }
 
-    std::vector<PushConstant> pushConstants;
+    std::vector<PushConstantDescription> pushConstants;
     pushConstants.reserve(pushConstantIdx + 1);
     for (auto& [fst, snd] : pushConstantMap)
     {
@@ -554,7 +554,7 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
         }
     }
 
-    for (PushConstant pc : bin.pushConstants)
+    for (PushConstantDescription pc : bin.pushConstants)
     {
         totalSize += pc.name.size();
         totalSize += pc.size;
@@ -621,12 +621,12 @@ void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<Desc
     }
 }
 
-void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<PushConstant>& pushConstants) const
+void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<PushConstantDescription>& pushConstants) const
 {
     uint32_t pushConstantCount = static_cast<uint32_t>(pushConstants.size());
     Core::Write(out, pushConstantCount);
 
-    for (const PushConstant& pushConstant : pushConstants)
+    for (const PushConstantDescription& pushConstant : pushConstants)
     {
         size_t nameLen = pushConstant.name.size();
         Core::Write(out, nameLen);
@@ -728,9 +728,9 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
 	return descriptors;
 }
 
-std::vector<PushConstant> ShaderCompiler::ReadPushConstants(std::ifstream& in) const
+std::vector<PushConstantDescription> ShaderCompiler::ReadPushConstants(std::ifstream& in) const
 {
-    std::vector<PushConstant> pushConstants{};
+    std::vector<PushConstantDescription> pushConstants{};
     uint32_t pushConstantCount;
 
     Core::Read(in, pushConstantCount);

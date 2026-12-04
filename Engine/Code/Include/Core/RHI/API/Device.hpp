@@ -103,15 +103,10 @@ public:
 	KAPI virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstElement, SamplerHandle sampler) = 0;
 	KAPI virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, uint32_t dstElement, SamplerHandle sampler) = 0;
 
-	//// -------------- Descriptor Set Array -------------- //
-	//KAPI virtual DescriptorSetArrayHandle CreateDescriptorSetArray(DescriptorSetLayoutHandle layout, DescriptorPoolHandle pool, uint32_t descriptorCount) = 0;
-	//KAPI virtual void DestroyDescriptorSetArray(DescriptorSetArrayHandle descriptorSetArray, DescriptorPoolHandle pool) = 0;
-	//KAPI virtual void SetDescriptorSetArrayBuffer(DescriptorSetArrayHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, BufferHandle buffer, uint32_t offset, uint32_t range) = 0;
-	//KAPI virtual void SetDescriptorSetArrayBuffer(DescriptorSetArrayHandle descriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, BufferHandle buffer, uint32_t offset, uint32_t range) = 0;
-	//KAPI virtual void SetDescriptorSetArrayImage(DescriptorSetArrayHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, ImageHandle image, SamplerHandle sampler) = 0;
-	//KAPI virtual void SetDescriptorSetArrayImage(DescriptorSetArrayHandle descriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, ImageHandle image, SamplerHandle sampler) = 0;
-	//KAPI virtual void SetDescriptorSetArraySampler(DescriptorSetArrayHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstIndex, SamplerHandle sampler) = 0;
-	//KAPI virtual void SetDescriptorSetArraySampler(DescriptorSetArrayHandle descriptorSet, uint32_t index, DescriptorType type, uint32_t dstIndex, SamplerHandle sampler) = 0;
+	// -------------- PushConstant -------------- //
+	KAPI virtual PushConstantHandle CreatePushConstant(PushConstantLayoutHandle layout) = 0;
+	KAPI virtual void DestroyPushConstant(PushConstantHandle pushConstant) = 0;
+	KAPI virtual void SetPushConstant(PushConstantHandle pushConstant, void* data, uint32_t size) = 0;
 
 	// -------------- Pipeline Layout -------------- //
 	KAPI virtual PipelineLayoutHandle CreatePipelineLayout(std::vector<DescriptorSetLayoutHandle> descriptors, std::vector<PushConstantLayoutHandle> pushConstants) = 0;

@@ -130,6 +130,11 @@ public:
     virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, std::string name, DescriptorType type, uint32_t dstElement, SamplerHandle sampler) override;
     virtual void SetDescriptorSetSampler(DescriptorSetHandle descriptorSet, uint32_t index, DescriptorType type, uint32_t dstElement, SamplerHandle sampler) override;
 
+    // -------------- PushConstant -------------- //
+    virtual PushConstantHandle CreatePushConstant(PushConstantLayoutHandle layout) override;
+    virtual void DestroyPushConstant(PushConstantHandle pushConstant) override;
+    virtual void SetPushConstant(PushConstantHandle pushConstant, void* data, uint32_t size) override;
+
     // -------------- Pipeline Layout -------------- //
     virtual PipelineLayoutHandle CreatePipelineLayout(std::vector<DescriptorSetLayoutHandle> descriptors, std::vector<PushConstantLayoutHandle> pushConstants) override;
     virtual void DestroyPipelineLayout(PipelineLayoutHandle) override;
