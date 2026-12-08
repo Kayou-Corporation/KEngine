@@ -18,6 +18,7 @@ public:
 	KAPI uint32_t GetIndex() const { return m_descriptorIndex; }
 	KAPI bool GetHasBoundless() const { return hasBoundless; }
 	KAPI const std::vector<Binding>& GetShaderBindings() const { return m_shaderBindings; }
+	KAPI const std::unordered_map<Core::DescriptorType, uint32_t> GetShaderBindingsRange() const;
 
 	KAPI void SetName(std::string name) { m_descriptorName = name; }
 	KAPI void SetIndex(uint32_t index) { m_descriptorIndex = index; }

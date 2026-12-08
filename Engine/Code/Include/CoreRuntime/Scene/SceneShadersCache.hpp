@@ -8,6 +8,7 @@
 #include "RHI/API/RHI.hpp"
 #include "RHI/API/Shader.hpp"
 #include "RHI/API/DescriptorSet.hpp"
+#include "RHI/API/PushConstant.hpp"
 #include "ResourceReference.hpp"
 
 namespace Kayou::Renderer3D
@@ -35,8 +36,7 @@ struct ShaderCache
 
     /// Resources associated with the cache
     Core::DescriptorSetHandle descriptorSets;
-    // TODO : Create PushConstantHandle
-    //Core::PushConstantLayoutHandle pushConstants;
+    Core::PushConstantHandle pushConstants;
 };
 
 
@@ -62,10 +62,10 @@ public:
     }
 
     void CreateResourceCache(const ResourceReference& resource, const std::string& shaderName);
-    //void DestroyResourceCache(const std::string& resourceName, uint32_t resourceID);
+    void DestroyResourceCache(ResourceID id);
 
 private:
-    bool MatchResourceWithBinding(Core::Binding binding, bool isBindingArray, const SubResourceReference& resource);
+    bool MatchResourceWithBinding(Core::Binding binding, const SubResourceReference& resource);
 
     Renderer3D::ShadersDataTable* m_dataTable;
 

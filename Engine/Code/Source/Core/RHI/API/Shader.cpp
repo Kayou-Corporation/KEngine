@@ -412,6 +412,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 pushConstantIdx++;
             }
         }
+        // TODO : Probably rework this, not sure it work if descriptor architecture rework, currently not use in shader
         else if (typeLayout->getKind() == slang::TypeReflection::Kind::Array)
         {
             trueSetCount++;

@@ -3,7 +3,18 @@
 #include "spdlog/spdlog.h"
 
 BEGIN_NAMESPACE_CORE
-	DescriptorSetLayoutHandle PipelineLayout::GetDescriptorSetLayout(std::string name) const
+
+const std::unordered_map<DescriptorType, uint32_t> DescriptorSetLayout::GetShaderBindingsRange() const
+{
+	std::unordered_map<DescriptorType, uint32_t> bindingRange;
+	for (const Binding& binding : m_shaderBindings)
+	{
+		bindingRange[binding.type] = binding.count;
+	}
+	return bindingRange;
+}
+
+DescriptorSetLayoutHandle PipelineLayout::GetDescriptorSetLayout(std::string name) const
 {
 	for (const DescriptorSetLayoutHandle& DescriptorSetLayout : m_descriptorsLayouts)
 	{

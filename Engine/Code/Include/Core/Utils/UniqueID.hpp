@@ -26,6 +26,8 @@ struct KHandle
     constexpr bool IsValid() const noexcept           { return raw != INVALID_ID; }
 
     constexpr bool operator==(const KHandle&) const noexcept = default;
+
+    static const KHandle Invalid;
 };
 
 template<typename HandleType>
@@ -68,6 +70,9 @@ private:
     std::vector<uint32_t> m_generations;
     std::vector<uint32_t> m_freeIndices;
 };
+
+template<typename Tag>
+inline constexpr KHandle<Tag> KHandle<Tag>::Invalid{};
 
 END_NAMESPACE_CORE
 

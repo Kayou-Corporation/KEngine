@@ -24,7 +24,6 @@ enum class ResourceScope
 enum class ResourceType
 {
     DescriptorSet,
-    DescriptorSetArray,
     PushConstant
 };
 

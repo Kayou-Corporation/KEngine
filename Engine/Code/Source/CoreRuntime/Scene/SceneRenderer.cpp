@@ -61,7 +61,6 @@ void SceneRenderer::PrepareSceneDraw()
 
 void SceneRenderer::CreateContextResources()
 {
-    //ResourceID globalPosID = m_resourceIdAllocator.Allocate();
     ResourceReference globalPositionsReference
     {
         GLOBALLAYOUT_LAYOUT_POSITIONS,
@@ -70,7 +69,7 @@ void SceneRenderer::CreateContextResources()
 
         ResourceScope::Context,
 
-        ResourceType::DescriptorSetArray,
+        ResourceType::DescriptorSet,
 
         {
             SubResourceReference
@@ -96,7 +95,7 @@ void SceneRenderer::CreateContextResources()
 
        ResourceScope::Context,
 
-       ResourceType::DescriptorSetArray,
+       ResourceType::DescriptorSet,
 
        {
            SubResourceReference
@@ -122,7 +121,7 @@ void SceneRenderer::CreateContextResources()
 
        ResourceScope::Context,
 
-       ResourceType::DescriptorSetArray,
+       ResourceType::DescriptorSet,
 
        {
            SubResourceReference
