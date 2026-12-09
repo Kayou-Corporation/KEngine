@@ -22,7 +22,7 @@ struct ShaderBindingData
 	~ShaderBindingData() = default;
 
 	std::vector<Core::DescriptorSetLayoutHandle> descriptorSetLayouts;
-	Core::PushConstantLayoutHandle pushConstantLayouts;
+	std::vector<Core::PushConstantLayoutHandle> pushConstantLayouts;
 
 	bool emptyLayouts;
 	bool emptyConstants;

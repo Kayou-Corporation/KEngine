@@ -110,13 +110,23 @@ struct Descriptor
     }
 };
 
+struct PushConstantBinding
+{
+    std::string name{};
+    uint32_t offset = 0;
+    size_t size = 0;
+};
+
 struct PushConstantDescription
 {
     std::string name{};
     size_t size = 0;
     uint32_t offset = 0;
     ShaderStage stage{};
+
+    std::vector<PushConstantBinding> bindings{};
 };
+
 
 struct ShaderData
 {

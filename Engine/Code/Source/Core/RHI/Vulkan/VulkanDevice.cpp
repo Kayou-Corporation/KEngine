@@ -773,37 +773,42 @@ void VulkanDevice::DestroyDescriptorSetLayout(DescriptorSetLayoutHandle RHIDescr
 }
 
 // -------------- PushConstantLayout -------------- // 
-PushConstantLayoutHandle VulkanDevice::CreatePushConstantLayout(ShaderHandle RHIShader)
+std::vector<PushConstantLayoutHandle> VulkanDevice::CreatePushConstantLayouts(ShaderHandle RHIShader)
 {
-	Core::KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstants = Core::MakeShared<VulkanPushConstantLayout>();
+	std::vector<PushConstantLayoutHandle> RHIPushConstants;
 
 	std::vector<PushConstantDescription> SLANGShaderPushConstants = RHIShader->GetPushConstants();
 	if (!SLANGShaderPushConstants.empty())
 	{
-		const PushConstantDescription globalStruct = SLANGShaderPushConstants[0];
-		RHIVulkanPushConstants->SetName(globalStruct.name);
-		RHIVulkanPushConstants->SetSize(static_cast<uint32_t>(globalStruct.size));
-		RHIVulkanPushConstants->SetStage(globalStruct.stage);
-
-		for (int i = static_cast<int>(SLANGShaderPushConstants.size()) - 1; i > 0; i--)
+		for (uint32_t i = 0; i < SLANGShaderPushConstants.size(); ++i)
 		{
-			VulkanConstant constant;
-			constant.constantName = SLANGShaderPushConstants[i].name;
-			constant.offset = SLANGShaderPushConstants[i].offset;
-			constant.size = static_cast<uint32_t>(SLANGShaderPushConstants[i].size);
+			Core::KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstants = Core::MakeShared<VulkanPushConstantLayout>();
+			RHIVulkanPushConstants->SetName(SLANGShaderPushConstants[i].name);
+			RHIVulkanPushConstants->SetSize(static_cast<uint32_t>(SLANGShaderPushConstants[i].size));
+			RHIVulkanPushConstants->SetStage(SLANGShaderPushConstants[i].stage);
 
-			RHIVulkanPushConstants->AddConstant(constant);
+			std::vector<PushConstantBinding> bindings = SLANGShaderPushConstants[i].bindings;
+			for (uint32_t j = 0; j < bindings.size(); ++j)
+			{
+				RHIVulkanPushConstants->AddRHIConstant(bindings[j]);
+
+				VulkanConstant constant;
+				constant.constantName = bindings[j].name;
+				constant.offset = bindings[j].offset;
+				constant.size = bindings[j].size;
+				RHIVulkanPushConstants->AddConstant(constant);
+			}
+			vk::PushConstantRange pushConstantRange;
+			pushConstantRange.stageFlags = TranslateToVulkan(SLANGShaderPushConstants[i].stage);
+			pushConstantRange.size = static_cast<uint32_t>(SLANGShaderPushConstants[i].size);
+			pushConstantRange.offset = SLANGShaderPushConstants[i].offset;
+			RHIVulkanPushConstants->SetHandle(pushConstantRange);
+
+			RHIPushConstants.push_back(RHIVulkanPushConstants);
 		}
-
-		vk::PushConstantRange pushConstantRange;
-		pushConstantRange.stageFlags = TranslateToVulkan(globalStruct.stage);
-		pushConstantRange.size = static_cast<uint32_t>(globalStruct.size);
-		pushConstantRange.offset = globalStruct.offset;
-
-		RHIVulkanPushConstants->SetHandle(pushConstantRange);
 	}
 
-	return RHIVulkanPushConstants;
+	return RHIPushConstants;
 }
 
 void VulkanDevice::DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants)

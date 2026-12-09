@@ -41,6 +41,7 @@ public:
 	KAPI std::string GetName() const { return m_name; }
 	KAPI uint32_t GetSize() const { return m_totalSize; }
 	KAPI ShaderStage GetStage() const { return m_stage; }
+	KAPI std::vector<PushConstantBinding> GetBindings() const { return m_bindings; }
 
 	KAPI void SetName(std::string name) { m_name = name; }
 	KAPI void SetSize(uint32_t offset) { m_totalSize = offset; }
@@ -50,6 +51,7 @@ protected:
 	std::string  m_name;
 	ShaderStage m_stage;
 	uint32_t m_totalSize;
+	std::vector<PushConstantBinding> m_bindings;
 };
 
 class PipelineLayout

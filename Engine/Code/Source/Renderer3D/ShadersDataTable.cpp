@@ -98,9 +98,9 @@ void ShadersDataTable::LoadShaderBindingData(const ShaderEntry &entry)
         {
             data.emptyLayouts = true;
         }
-        Core::PushConstantLayoutHandle pushConstantLayouts = device->CreatePushConstantLayout(shader);
+        std::vector<Core::PushConstantLayoutHandle> pushConstantLayouts = device->CreatePushConstantLayouts(shader);
         data.pushConstantLayouts = pushConstantLayouts;
-        if (data.pushConstantLayouts->GetSize() == 0)
+        if (data.pushConstantLayouts.empty())
         {
             data.emptyConstants = true;
         }

@@ -113,7 +113,7 @@ public:
     virtual void DestroyDescriptorSetLayout(DescriptorSetLayoutHandle descriptors) override;
 
     // -------------- PushConstantLayout -------------- // 
-    virtual PushConstantLayoutHandle CreatePushConstantLayout(ShaderHandle shader) override;
+    virtual std::vector<PushConstantLayoutHandle> CreatePushConstantLayouts(ShaderHandle shader) override;
     virtual void DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants) override;
 
     // -------------- Descriptor Pool -------------- //

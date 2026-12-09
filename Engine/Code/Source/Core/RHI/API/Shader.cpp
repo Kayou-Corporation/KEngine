@@ -398,22 +398,18 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                     continue;
 
                 std::string subfieldName = subField->getName();
-
+                uint32_t subfieldOffset = static_cast<uint32_t>(subField->getOffset(SLANG_PARAMETER_CATEGORY_UNIFORM));
                 uint32_t subfieldSize = static_cast<uint32_t>(subField->getTypeLayout()->getSize(SLANG_PARAMETER_CATEGORY_UNIFORM));
 
-                uint32_t subfieldOffset = static_cast<uint32_t>(subField->getOffset(SLANG_PARAMETER_CATEGORY_UNIFORM));
-
-                PushConstantDescription& subfieldPushConstant = pushConstantMap[pushConstantIdx];
-                subfieldPushConstant.name = subfieldName;
-                subfieldPushConstant.size = subfieldSize;
-                subfieldPushConstant.offset = subfieldOffset;
-                subfieldPushConstant.stage = isGlobalLayout ? ShaderStage::All : stage;
-
-                pushConstantIdx++;
+                PushConstantBinding pushConstantBinding;
+                pushConstantBinding.name = subfieldName;
+                pushConstantBinding.offset = subfieldOffset;
+                pushConstantBinding.size = subfieldSize;
+                pushConstant.bindings.push_back(pushConstantBinding);
             }
         }
         // TODO : Probably rework this, not sure it work if descriptor architecture rework, currently not use in shader
-        else if (typeLayout->getKind() == slang::TypeReflection::Kind::Array)
+        /*else if (typeLayout->getKind() == slang::TypeReflection::Kind::Array)
         {
             trueSetCount++;
 
@@ -445,7 +441,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
             binding.name = bindingName;
 
             descriptorSet.bindings.push_back(binding);
-        }
+        }*/
     }
 
     std::vector<Descriptor> descriptors;
@@ -456,7 +452,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
     }
 
     std::vector<PushConstantDescription> pushConstants;
-    pushConstants.reserve(pushConstantIdx + 1);
+    pushConstants.reserve(pushConstantIdx);
     for (auto& [fst, snd] : pushConstantMap)
     {
         pushConstants.push_back(snd);
@@ -629,15 +625,27 @@ void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<Pu
 
     for (const PushConstantDescription& pushConstant : pushConstants)
     {
-        size_t nameLen = pushConstant.name.size();
+        uint32_t nameLen = static_cast<uint32_t>(pushConstant.name.size());
         Core::Write(out, nameLen);
-        for (size_t i = 0; i < nameLen; ++i)
-        {
-            Core::Write(out, pushConstant.name[i]);
-        }
+        if (nameLen > 0)
+            out.write(pushConstant.name.data(), nameLen);
+
         Core::Write(out, pushConstant.size);
         Core::Write(out, pushConstant.offset);
         Core::Write(out, pushConstant.stage);
+
+        uint32_t bindingsCount = static_cast<uint32_t>(pushConstant.bindings.size());
+        Core::Write(out, bindingsCount);
+        for (const PushConstantBinding& binding : pushConstant.bindings)
+        {
+            uint32_t bindingNameLen = static_cast<uint32_t>(binding.name.size());
+            Core::Write(out, bindingNameLen);
+            if (bindingNameLen > 0)
+                out.write(binding.name.data(), bindingNameLen);
+
+            Core::Write(out, binding.offset);
+            Core::Write(out, binding.size);
+        }
     }
 }
 
@@ -731,25 +739,38 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
 
 std::vector<PushConstantDescription> ShaderCompiler::ReadPushConstants(std::ifstream& in) const
 {
-    std::vector<PushConstantDescription> pushConstants{};
-    uint32_t pushConstantCount;
-
+    uint32_t pushConstantCount = 0;
     Core::Read(in, pushConstantCount);
 
-    pushConstants.resize(pushConstantCount);
+    std::vector<PushConstantDescription> pushConstants(pushConstantCount);
     for (uint32_t i = 0; i < pushConstantCount; ++i)
     {
-        size_t nameLen;
+        uint32_t nameLen = 0;
         Core::Read(in, nameLen);
-        for (size_t j = 0; j < nameLen; ++j)
-        {
-            char nameChar;
-            Core::Read(in, nameChar);
-            pushConstants[i].name += nameChar;
-        }
+        pushConstants[i].name.resize(nameLen);
+        if (nameLen > 0)
+            in.read(pushConstants[i].name.data(), nameLen);
+
         Core::Read(in, pushConstants[i].size);
         Core::Read(in, pushConstants[i].offset);
         Core::Read(in, pushConstants[i].stage);
+
+        uint32_t bindingsCount = 0;
+        Core::Read(in, bindingsCount);
+        pushConstants[i].bindings.resize(bindingsCount);
+        for (uint32_t j = 0; j < bindingsCount; ++j)
+        {
+            PushConstantBinding& binding = pushConstants[i].bindings[j];
+
+            uint32_t bindingNameLen = 0;
+            Core::Read(in, bindingNameLen);
+            binding.name.resize(bindingNameLen);
+            if (bindingNameLen > 0)
+                in.read(binding.name.data(), bindingNameLen);
+
+            Core::Read(in, binding.offset);
+            Core::Read(in, binding.size);
+        }
     }
 
     return pushConstants;

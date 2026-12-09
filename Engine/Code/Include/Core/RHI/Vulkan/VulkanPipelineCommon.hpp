@@ -63,6 +63,7 @@ public:
 
 	void SetHandle(vk::PushConstantRange range) { m_pushConstantRange = range; }
 	void AddConstant(VulkanConstant constant) { m_constants.push_back(constant); }
+	void AddRHIConstant(PushConstantBinding constant) { m_bindings.push_back(constant); }
 
 private:
 	std::vector<VulkanConstant> m_constants;

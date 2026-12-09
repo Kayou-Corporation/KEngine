@@ -117,13 +117,13 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
             spdlog::error("SceneShadersCache::CreateResourceCache : Shader {} has no push constant layout, cannot create resource cache for resource {}", shaderName, resource.resourceName);
             return;
         }
-        const Core::PushConstantLayoutHandle layout = shaderData.pushConstantLayouts;
+        //const Core::PushConstantLayoutHandle layout = shaderData.pushConstantLayouts;
 
-        if (layout->GetSize() != resourceSubResources.size())
-        {
-            spdlog::error("SceneShadersCache::CreateResourceCache : Push constant layout size mismatch for shader {} and resource {}", shaderName, resource.resourceName);
-            return;
-        }
+        //if (layout->GetSize() != resourceSubResources.size())
+        //{
+        //    spdlog::error("SceneShadersCache::CreateResourceCache : Push constant layout size mismatch for shader {} and resource {}", shaderName, resource.resourceName);
+        //    return;
+        //}
     }
 }
 
