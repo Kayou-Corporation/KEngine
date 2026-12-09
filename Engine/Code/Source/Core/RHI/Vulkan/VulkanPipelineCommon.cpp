@@ -69,4 +69,13 @@ VulkanConstant VulkanPushConstantLayout::GetConstant(std::string name)
 	return VulkanConstant();
 }
 
+void VulkanPushConstantLayout::Clear()
+{
+	m_name.clear();
+	m_totalSize = 0;
+	m_bindings.clear();
+	m_constants.clear();
+	m_pushConstantRange = vk::PushConstantRange();
+}
+
 END_NAMESPACE_CORE

@@ -811,10 +811,64 @@ std::vector<PushConstantLayoutHandle> VulkanDevice::CreatePushConstantLayouts(Sh
 	return RHIPushConstants;
 }
 
+PushConstantLayoutHandle VulkanDevice::CreatePushConstantLayout(ShaderHandle RHIShader, std::string name)
+{
+	KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstant = MakeShared<VulkanPushConstantLayout>();
+
+	std::vector<PushConstantDescription> SLANGShaderPushConstants = RHIShader->GetPushConstants();
+
+	if (SLANGShaderPushConstants.empty())
+	{
+		spdlog::error("VulkanDevice::CreatePushConstantLayout : PushConstantLayout '{}' not found in shader", name);
+		return nullptr;
+	}
+
+	for (uint32_t i = 0; i < SLANGShaderPushConstants.size(); ++i)
+	{
+		if (SLANGShaderPushConstants[i].name == name)
+		{
+			RHIVulkanPushConstant->SetName(SLANGShaderPushConstants[i].name);
+			RHIVulkanPushConstant->SetSize(static_cast<uint32_t>(SLANGShaderPushConstants[i].size));
+			RHIVulkanPushConstant->SetStage(SLANGShaderPushConstants[i].stage);
+
+			std::vector<PushConstantBinding> bindings = SLANGShaderPushConstants[i].bindings;
+			for (uint32_t j = 0; j < bindings.size(); ++j)
+			{
+				RHIVulkanPushConstant->AddRHIConstant(bindings[j]);
+
+				VulkanConstant constant;
+				constant.constantName = bindings[j].name;
+				constant.offset = bindings[j].offset;
+				constant.size = bindings[j].size;
+				RHIVulkanPushConstant->AddConstant(constant);
+			}
+			vk::PushConstantRange pushConstantRange;
+			pushConstantRange.stageFlags = TranslateToVulkan(SLANGShaderPushConstants[i].stage);
+			pushConstantRange.size = static_cast<uint32_t>(SLANGShaderPushConstants[i].size);
+			pushConstantRange.offset = SLANGShaderPushConstants[i].offset;
+			RHIVulkanPushConstant->SetHandle(pushConstantRange);
+		}
+	}
+
+	return RHIVulkanPushConstant;
+}
+
 void VulkanDevice::DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants)
 {
+	for (PushConstantLayoutHandle& RHIPushConstantLayout : pushConstants)
+	{
+		Core::KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstantLayout = StaticCast<VulkanPushConstantLayout>(RHIPushConstantLayout);
+		RHIVulkanPushConstantLayout->Clear();
+	}
+
 	// Empty
 	pushConstants.clear();
+}
+
+void VulkanDevice::DestroyPushConstantsLayouts(PushConstantLayoutHandle pushConstant)
+{
+	Core::KSharedPtr<VulkanPushConstantLayout> RHIVulkanPushConstantLayout = StaticCast<VulkanPushConstantLayout>(pushConstant);
+	RHIVulkanPushConstantLayout->Clear();
 }
 
 // -------------- Descriptor Pool -------------- //

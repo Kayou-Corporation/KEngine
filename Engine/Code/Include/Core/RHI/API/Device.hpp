@@ -87,7 +87,9 @@ public:
 
 	// -------------- PushConstantLayout -------------- // 
 	KAPI virtual std::vector<PushConstantLayoutHandle> CreatePushConstantLayouts(ShaderHandle shader) = 0;
+	KAPI virtual PushConstantLayoutHandle CreatePushConstantLayout(ShaderHandle shader, std::string name) = 0;
 	KAPI virtual void DestroyPushConstantsLayouts(std::vector<PushConstantLayoutHandle>& pushConstants) = 0;
+	KAPI virtual void DestroyPushConstantsLayouts(PushConstantLayoutHandle pushConstant) = 0;
 
 	// -------------- Descriptor Pool -------------- //
 	KAPI virtual DescriptorPoolHandle CreateDescriptorPool(const DescriptorPoolSpecs& specs) = 0;

@@ -60,6 +60,7 @@ public:
 	vk::PushConstantRange GetHandle() { return m_pushConstantRange; }
 	std::vector<VulkanConstant> GetAllConstants() { return m_constants; }
 	VulkanConstant GetConstant(std::string name);
+	void Clear();
 
 	void SetHandle(vk::PushConstantRange range) { m_pushConstantRange = range; }
 	void AddConstant(VulkanConstant constant) { m_constants.push_back(constant); }
