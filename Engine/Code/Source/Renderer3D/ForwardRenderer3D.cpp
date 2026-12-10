@@ -1,9 +1,6 @@
 ﻿#include "ForwardRenderer3D.hpp"
 
 #include "KEngine.hpp"
-#include "RHI/API/Device.hpp"
-#include "RHI/API/GraphicsPipeline.hpp"
-#include "RHI/API/CommandList.hpp"
 #include "GraphicPass.hpp"
 #include "RHI/API/Image.hpp"
 
@@ -36,6 +33,25 @@ void ForwardRenderer3D::CleanupRenderer()
     DestroyBasePass();
 }
 
+void ForwardRenderer3D::Draw(const SceneRenderTargets& renderTargets)
+{
+    m_currentDepthTarget = renderTargets.depthTarget;
+    m_currentColorTarget = renderTargets.colorTarget;
+
+    // TODO : Implement :
+    // Binding of context resources :
+    for (auto& pass : m_graphicPasses)
+    {
+        pass.GiveCommandList(m_currentCommandList);
+
+        pass.BeginPass(renderTargets.renderOffset, renderTargets.renderExtent, m_currentColorTarget, m_currentDepthTarget);
+
+
+
+        pass.EndPass();
+    }
+}
+
 void ForwardRenderer3D::CreateShaderTable()
 {
     // Create the shader data table
@@ -47,7 +63,7 @@ void ForwardRenderer3D::CreateShaderTable()
         true,
         true
     };
-    shaderDataTable->AddShaderEntry(globalLayoutShade, true);
+    m_shaderDataTable->AddShaderEntry(globalLayoutShade, true);
 
     ShaderEntry baseUnlitVertex =
     {
@@ -56,7 +72,7 @@ void ForwardRenderer3D::CreateShaderTable()
         true,
         false
     };
-    shaderDataTable->AddShaderEntry(baseUnlitVertex, true);
+    m_shaderDataTable->AddShaderEntry(baseUnlitVertex, true);
 
     ShaderEntry baseUnlitFragment =
     {
@@ -65,12 +81,12 @@ void ForwardRenderer3D::CreateShaderTable()
         true,
         false
     };
-    shaderDataTable->AddShaderEntry(baseUnlitFragment, true);
+    m_shaderDataTable->AddShaderEntry(baseUnlitFragment, true);
 }
 
 void ForwardRenderer3D::DestroyShaderTable()
 {
-    shaderDataTable->RemoveAllShaderEntries();
+    m_shaderDataTable->RemoveAllShaderEntries();
 }
 
 void ForwardRenderer3D::ResolveRessources()
@@ -81,9 +97,6 @@ void ForwardRenderer3D::ResolveRessources()
 // ----------- Creation ----------------- //
 void ForwardRenderer3D::CreateBasePass()
 {
-    // Get the device
-    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
-
     // Create the base graphic pass
     GraphicPassDesc basePassDesc;
     basePassDesc.name = "BasePass";
@@ -95,8 +108,7 @@ void ForwardRenderer3D::CreateBasePass()
     colorAttachment.loadOp = Core::LoadOp::Clear;
     colorAttachment.storeOp = Core::StoreOp::Store;
     colorAttachment.clearValueColor = Core::ClearValue(0.1f, 0.1f, 0.1f, 1.0f);
-
-    basePassDesc.colorAttachments.push_back(colorAttachment);
+    basePassDesc.colorAttachment = colorAttachment;
 
     // Base depth :
     Core::RenderingAttachment depthAttachment;
@@ -105,48 +117,11 @@ void ForwardRenderer3D::CreateBasePass()
     depthAttachment.loadOp = Core::LoadOp::Clear;
     depthAttachment.storeOp = Core::StoreOp::Store;
     depthAttachment.clearValueDepth = Core::ClearValue(1.0f, 0.f, 0.f, 0.f);
-
     basePassDesc.depthAttachment = depthAttachment;
-
-    //// Base draw step :
-    //GraphicPassStep unlitDrawStep;
-    //unlitDrawStep.name = "UnlitDrawStep";
-    //unlitDrawStep.globalLayoutUsage = DefaultLayoutUsage::UseOnly;
-
-    // Shaders :
-    Core::ShaderHandle forwardSharedRenderingVert = device->CreateShader("forwardSharedRendering.vert", Core::ShaderStage::Vertex, false, true);
-
-    Core::ShaderHandle forwardSharedRenderingFrag = device->CreateShader("forwardSharedRendering.frag", Core::ShaderStage::Fragment, false, true);
-
-    //Core::GraphicsPipelineColorBlendAttachment unlitPipelineColorBlendAttachement;
-    //unlitPipelineColorBlendAttachement.blendColor = false;
-    //unlitPipelineColorBlendAttachement.srcColorBlendFactor = Core::BlendFactor::One;
-    //unlitPipelineColorBlendAttachement.dstColorBlendFactor = Core::BlendFactor::Zero;
-    //unlitPipelineColorBlendAttachement.colorBlendOperation = Core::BlendOperation::Add;
-    //unlitPipelineColorBlendAttachement.colorWriteMask = Core::ColorComponentFlagBits::R | Core::ColorComponentFlagBits::G | Core::ColorComponentFlagBits::B | Core::ColorComponentFlagBits::A;
-    //Core::GraphicsPipelineSpecs unlitPipelineSpecs;
-    //unlitPipelineSpecs.colorAttachmentCount = 1;
-    //unlitPipelineSpecs.colorAttachmentFormats = { m_targetSwapchain->GetColorImageFormat() };
-    //unlitPipelineSpecs.depthAttachment = m_targetSwapchain->GetDepthImageFormat();
-    //unlitPipelineSpecs.viewportCount = 1;
-    //unlitPipelineSpecs.scissorCount = 1;
-    //unlitPipelineSpecs.lineWidth = 1.f;
-    //unlitPipelineSpecs.cullmode = Core::CullMode::Back;
-    //unlitPipelineSpecs.frontFace = Core::FrontFace::CounterClockWise;
-    //unlitPipelineSpecs.SamplesCount = Core::SampleCount::Count1;
-    //unlitPipelineSpecs.colorBlendAttachements = { unlitPipelineColorBlendAttachement };
-    //unlitPipelineSpecs.depthTest = true;
-    //unlitPipelineSpecs.depthWrite = true;
-    //unlitPipelineSpecs.depthCompare = Core::CompareOp::LessOrEqual;
-    //unlitPipelineSpecs.dynamicStates = { Core::DynamicState::ViewPort, Core::DynamicState::Scissor };
-    //unlitPipelineSpecs.topology = Core::PrimitiveTopology::TriangleList;
-    //unlitPipelineSpecs.shaders = { forwardSharedRenderingVert , forwardSharedRenderingFrag };
-
-    //unlitDrawStep.pipelineSpecs = unlitPipelineSpecs;
 
     GraphicPass basePass = GraphicPass(basePassDesc);
 
-    //m_graphicPasses.push_back(basePass);
+    m_graphicPasses.push_back(basePass);
 }
 
 void ForwardRenderer3D::DestroyBasePass()

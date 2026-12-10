@@ -29,6 +29,7 @@ public:
     ~SceneRenderer() = default;
 
     void OpenScene(Scene* scene, Renderer3D::ShadersDataTable* rendererShadersDataTable);
+    void Update();
     void CloseScene();
 
     void Record();

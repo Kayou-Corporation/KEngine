@@ -63,7 +63,9 @@ void EditorTest::Run()
         Core::KEngine::Update();
 
         m_currentScene->Update();
-        m_currentSceneRenderer->Record();
+        m_currentSceneRenderer->Update();
+
+        Render();
     }
 }
 
@@ -179,7 +181,14 @@ void EditorTest::Render()
     mainCommandList->TransitionImageLayout(m_colorRenderTargets[imageIndex], Core::Layout::ColorAttachment);
     mainCommandList->TransitionImageLayout(m_depthRenderTarget, Core::Layout::DepthStencilAttachment);
 
-    m_renderer3D->Draw({ m_colorRenderTargets[imageIndex], m_depthRenderTarget });
+    Renderer3D::SceneRenderTargets renderTargets;
+    renderTargets.colorTarget = m_colorRenderTargets[imageIndex];
+    renderTargets.depthTarget = m_depthRenderTarget;
+    renderTargets.renderOffset = Core::Offset2D(0, 0);
+    Core::Extent3D extent3D = m_colorRenderTargets[imageIndex]->GetExtent();
+    renderTargets.renderExtent = Core::Extent2D(extent3D.x, extent3D.y);
+
+    m_renderer3D->Draw(renderTargets);
 
     mainCommandList->TransitionImageLayout(m_colorRenderTargets[imageIndex], Core::Layout::Present);
 

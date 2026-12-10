@@ -13,6 +13,7 @@ public:
 
     void SetupRenderer() override;
     void CleanupRenderer() override;
+    void Draw(const SceneRenderTargets& renderTargets) override;
 
 private:
     void CreateShaderTable() override;

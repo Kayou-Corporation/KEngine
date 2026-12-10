@@ -1,5 +1,6 @@
 ﻿#include "PipelineCache.hpp"
 
+#include "KEngine.hpp"
 #include "RHI/API/GraphicsPipeline.hpp"
 #include "RHI/API/PipelineCommon.hpp"
 
@@ -52,8 +53,11 @@ Core::PipelineHandle PipelineCache::GetOrCreatePipeline(const PipelineKey &key)
     pipelineSpecs.topology = key.topology;
     // TODO : Change this later to use vertex binding instead of shader maybe ?
     pipelineSpecs.shaders = key.shaders;
+    //pipelineSpecs.lay
 
     // Create a new pipeline
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+    Core::PipelineHandle newPipeline = device->CreateGraphicsPipeline(pipelineSpecs);
     return nullptr;
 }
 

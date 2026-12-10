@@ -18,9 +18,9 @@ Renderer3D::Renderer3D(uint32_t frameInFlight)
     : m_frameInFlight(frameInFlight)
 {
     // Create Shader Data Table Object
-    shaderDataTable = Core::MakeShared<ShadersDataTable>();
+    m_shaderDataTable = Core::MakeShared<ShadersDataTable>();
+    m_pipelineCache = Core::MakeUnique<PipelineCache>();
 
-    //CreateSyncronisationObjects();
 }
 
 // Destructor (public)
@@ -30,9 +30,8 @@ Renderer3D::~Renderer3D()
 
     device->WaitIdle();
 
-    shaderDataTable.Reset();
-
-    //DestroySyncronisationObjects();
+    m_pipelineCache.Reset();
+    m_shaderDataTable.Reset();
 }
 
 void Renderer3D::GiveCommandList(Core::CommandListHandle commandList)
@@ -45,12 +44,6 @@ void Renderer3D::ResetCommandList()
 {
     m_currentCommandList->Close();
     m_currentCommandList = nullptr;
-}
-
-void Renderer3D::Draw(const SceneRenderTargets& renderTargets)
-{
-    m_currentDepthTarget = renderTargets.depthTarget;
-    m_currentColorTarget = renderTargets.colorTarget;
 }
 
 END_NAMESPACE_3DRENDERER

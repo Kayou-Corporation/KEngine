@@ -32,6 +32,11 @@ void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* render
     CreateContextResources();
 }
 
+void SceneRenderer::Update()
+{
+
+}
+
 void SceneRenderer::CloseScene()
 {
     DestroyContextResources();

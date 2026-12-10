@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "GraphicPass.hpp"
+#include "PipelineCache.hpp"
 #include "ShadersDataTable.hpp"
 #include "Memory/KUniquePtr.hpp"
 
@@ -33,16 +34,13 @@ enum DrawCommandOpacity
     Transparent
 };
 
-enum RenderingType
-{
-    Unlit,
-    Lit
-};
-
 struct SceneRenderTargets
 {
     Core::ImageHandle colorTarget;
     Core::ImageHandle depthTarget;
+
+    Core::Offset2D renderOffset;
+    Core::Extent2D renderExtent;
 
     // Might want to add more info ?
 };
@@ -104,15 +102,13 @@ public:
     // !!!! Must implement this in override
     virtual void SetupRenderer() = 0;
     virtual void CleanupRenderer() = 0;
+    virtual void Draw(const SceneRenderTargets& renderTargets) = 0;
 
     // Command record :
     void GiveCommandList(Core::CommandListHandle commandList);
     void ResetCommandList();
 
-    // Actual draw functions
-    void Draw(const SceneRenderTargets& renderTargets);
-
-    Core::KSharedPtr<ShadersDataTable> GetShaderDataTable() { return shaderDataTable; }
+    Core::KSharedPtr<ShadersDataTable> GetShaderDataTable() { return m_shaderDataTable; }
 
 protected:
     // Protected constructor
@@ -127,9 +123,10 @@ protected:
     // Info :
     uint64_t m_frameInFlight;
 
-    // Shader table
-    Core::KSharedPtr<ShadersDataTable> shaderDataTable;
-    //Core::KUniquePtr<PipelineCache>
+    // Hard data
+    Core::KSharedPtr<ShadersDataTable> m_shaderDataTable;
+    Core::KUniquePtr<PipelineCache> m_pipelineCache;
+    std::vector<GraphicPass> m_graphicPasses;
 
     // Current draw info :
     Core::CommandListHandle m_currentCommandList;
