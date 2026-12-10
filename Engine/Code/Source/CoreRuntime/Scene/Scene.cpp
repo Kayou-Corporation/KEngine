@@ -17,14 +17,10 @@ void Scene::Close()
     m_entityIdAllocator.Free(m_contextID);
 }
 
-void Scene::Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Temporary_Material material ,Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture)
+void Scene::Temporary_AddObject(const Temporary_Object& object)
 {
-    m_staticMeshModels.push_back(model);
-    m_staticMeshesTexturesShaders.push_back(material);
-    m_staticMeshes.push_back(mesh);
-    m_staticMeshesTextures.push_back(texture);
-
-    m_entityIds.push_back(m_entityIdAllocator.Allocate());
+    EntityID entityId = m_entityIdAllocator.Allocate();
+    m_entities[entityId] = object;
 }
 
 END_NAMESPACE_CORERUNTIME

@@ -105,6 +105,10 @@ public:
     virtual void SetupRenderer() = 0;
     virtual void CleanupRenderer() = 0;
 
+    // Command record :
+    void GiveCommandList(Core::CommandListHandle commandList);
+    void ResetCommandList();
+
     // Actual draw functions
     void Draw(const SceneRenderTargets& renderTargets);
 
@@ -123,37 +127,14 @@ protected:
     // Info :
     uint64_t m_frameInFlight;
 
-    // Syncro :
-    uint64_t m_frameCounter = 0;
-    std::vector<Core::SemaphoreHandle> m_renderTargetAvailableSemaphores;
-    std::vector<Core::SemaphoreHandle> m_renderFinishedSemaphores;
-    Core::SemaphoreHandle m_frameTimelineSemaphore;
-
     // Shader table
     Core::KSharedPtr<ShadersDataTable> shaderDataTable;
+    //Core::KUniquePtr<PipelineCache>
 
     // Current draw info :
+    Core::CommandListHandle m_currentCommandList;
     Core::ImageHandle m_currentDepthTarget;
     Core::ImageHandle m_currentColorTarget;
 };
-
-//struct BufferResourceRef
-//{
-//    // ID (Or Hash ?) :
-//
-//
-//
-//    // offset of buffer to bind
-//    uint32_t bufferOffset = 0;
-//
-//    // buffer range to bind (from offset)
-//    uint32_t bufferRange = 0;
-//
-//    // Whole buffer size
-//    uint32_t bufferSize = 0;
-//};
-//
-//
-//
 
 END_NAMESPACE_3DRENDERER

@@ -31,14 +31,26 @@ public:
     void OpenScene(Scene* scene, Renderer3D::ShadersDataTable* rendererShadersDataTable);
     void CloseScene();
 
-    void PrepareSceneDraw();
+    void Record();
 
 
 private:
+    // Context (boundless textures & positions)
     void CreateContextResources();
     void DestroyContextResources();
 
-    //void GenerateNextId();
+    // World (Camera, lights, etc...)
+    void CreateWorldResources();
+    void DestroyWorldResources();
+
+    // Group (Certain objects common per pipeline)
+    //void CreateGroupsResources();
+    //void DestroyGroupsResources();
+
+    // Object (per object push constants, dynamic UBOs, etc...)
+    void CreateObjectsResources();
+    void DestroyObjectsResources();
+
 
     // Store as pointer not to increase reference, will probably implement weak_pointer for this ?
     Scene* m_weakSceneReference;
@@ -48,6 +60,9 @@ private:
     //Core::KUniquePtr<SceneResourcesCache> m_currentSceneResourcesCache;
 
     std::vector<ResourceReference> m_contextResources;
+    std::vector<ResourceReference> m_worldResources;
+    std::vector<ResourceReference> m_groupsResources;
+    std::vector<ResourceReference> m_objectsResources;
 
     // ID Managment :
     Core::IDAllocator<ResourceID> m_resourceIdAllocator;

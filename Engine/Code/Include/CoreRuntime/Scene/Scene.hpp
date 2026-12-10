@@ -6,6 +6,7 @@
 #include "glm/glm.hpp"
 
 #include "CoreRuntimeModule.hpp"
+#include "SoftAssetReference.hpp"
 
 #include "Memory/KSharedPtr.hpp"
 #include "Utils/UniqueID.hpp"
@@ -18,15 +19,21 @@ BEGIN_NAMESPACE_CORERUNTIME
 struct EntityTag{};
 using EntityID  = Core::KHandle<EntityTag>;
 
-struct Temporary_StaticMeshModel
+class Temporary_Object
 {
+public:
+    Temporary_Object() = default;
+    ~Temporary_Object() = default;
+
+    std::string name;
+
     glm::mat4 model;
     glm::mat4 normal;
-};
 
-struct Temporary_Material
-{
+    AssetManager::KSoftAssetRef<CoreObject::StaticMesh> mesh;
+    AssetManager::KSoftAssetRef<CoreObject::Texture2D> texture;
     std::vector<std::string> shaders;
+
 };
 
 class Scene
@@ -39,23 +46,14 @@ public:
     void Update();
     void Close();
 
-    void Temporary_AddStaticMesh(Temporary_StaticMeshModel model, Temporary_Material material, Core::KSharedPtr<CoreObject::StaticMesh> mesh, Core::KSharedPtr<CoreObject::Texture2D> texture);
+    void Temporary_AddObject(const Temporary_Object& object);
 
-    const std::vector<Temporary_StaticMeshModel>& GetStaticMeshModels() const { return m_staticMeshModels; }
-    const std::vector<Temporary_Material>& GetStaticMeshesTexturesShaders() const { return m_staticMeshesTexturesShaders; }
-    const std::vector<Core::KSharedPtr<CoreObject::StaticMesh>>& GetStaticMeshes() const { return m_staticMeshes; }
-    const std::vector<Core::KSharedPtr<CoreObject::Texture2D>>& GetStaticMeshesTextures() const { return m_staticMeshesTextures; }
-    const std::vector<EntityID>& GetEntityIds() const { return m_entityIds; }
+    const std::unordered_map<EntityID, Temporary_Object> GetEntities() const { return m_entities; }
     EntityID GetContextID() const { return m_contextID; }
 
 private:
     /// Temporary :
-    std::vector<Temporary_StaticMeshModel> m_staticMeshModels;
-    std::vector<Temporary_Material> m_staticMeshesTexturesShaders;
-    std::vector<Core::KSharedPtr<CoreObject::StaticMesh>> m_staticMeshes;
-    std::vector<Core::KSharedPtr<CoreObject::Texture2D>> m_staticMeshesTextures;
-
-    std::vector<EntityID> m_entityIds;
+    std::unordered_map<EntityID, Temporary_Object> m_entities;
 
     // ID Managment :
     Core::IDAllocator<EntityID> m_entityIdAllocator;

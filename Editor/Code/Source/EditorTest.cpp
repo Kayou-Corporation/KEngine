@@ -5,6 +5,7 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "RHI/API/Image.hpp"
 #include "Scene/Scene.hpp"
+#include "RHI/API/CommandList.hpp"
 
 BEGIN_NAMESPACE_KAYOU
 
@@ -62,7 +63,7 @@ void EditorTest::Run()
         Core::KEngine::Update();
 
         m_currentScene->Update();
-        m_currentSceneRenderer->PrepareSceneDraw();
+        m_currentSceneRenderer->Record();
     }
 }
 
@@ -145,18 +146,79 @@ void EditorTest::CleanupRendering()
     device->DestroySwapchain(m_swapchain);
 }
 
+// For now the whole draw process will be done in 1 command buffer
 void EditorTest::Render()
 {
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
 
+
+    // --------- FRAME PREPARATION --------- //
+    uint32_t maxFramesInFlight = m_swapchain->GetImageCount();
+    uint32_t syncIndex = m_frameCounter % maxFramesInFlight;
+    if (m_frameCounter >= maxFramesInFlight)
+    {
+        uint64_t waitValue = m_frameCounter - maxFramesInFlight + 1;
+        device->WaitForSemaphore(m_frameTimelineSemaphore, waitValue);
+    }
+    uint32_t imageIndex = device->AcquirreNextImage(m_swapchain, m_imageAvailablesSemaphores[syncIndex]);
+
+
+    // --------- DEVICE CLEANUP --------- //
+    device->RunGarbageCollector();
+
+
+    // --------- MAIN COMMANDLIST SETUP --------- //
+    Core::CommandListHandle mainCommandList = device->GetCommandList(Core::QueueType::Graphics);
+    m_renderer3D->GiveCommandList(mainCommandList);
+
+
+    // --------- SCENE RECORD --------- //
+    m_currentSceneRenderer->Record();
+
+    // --------- SCENE DRAW --------- //
+    mainCommandList->TransitionImageLayout(m_colorRenderTargets[imageIndex], Core::Layout::ColorAttachment);
+    mainCommandList->TransitionImageLayout(m_depthRenderTarget, Core::Layout::DepthStencilAttachment);
+
+    m_renderer3D->Draw({ m_colorRenderTargets[imageIndex], m_depthRenderTarget });
+
+    mainCommandList->TransitionImageLayout(m_colorRenderTargets[imageIndex], Core::Layout::Present);
+
+    // --------- SCENE SUBMIT --------- //
+    m_renderer3D->ResetCommandList();
+
+    uint64_t signalValue = m_frameCounter + 1;
+
+    Core::SubmitInfo submitInfo;
+    submitInfo.waitSemaphores = { m_imageAvailablesSemaphores[syncIndex] };
+    submitInfo.waitSemaphoresValues = { 0 };
+    submitInfo.signalSemaphores = { m_frameTimelineSemaphore, m_renderFinishedSemaphores[imageIndex] };
+    submitInfo.signalSemaphoresValues = { signalValue, 0 };
+    submitInfo.stage = Core::PipelineStage::ColorOutput;
+
+    device->SubmitCommandList(mainCommandList, submitInfo);
+
+    // --------- FRAME PRESENTATION --------- //
+    Core::PresentInfo presentInfo;
+    presentInfo.waitSemaphores = { m_renderFinishedSemaphores[imageIndex] };
+    presentInfo.swapchain = m_swapchain;
+    presentInfo.imageIndex = imageIndex;
+
+    bool sucess = device->Present(presentInfo);
+
+    // --------- FAIL PRESENTATION --------- //
+    if (!sucess)
+    {
+        CleanupRendering();
+        PrepareRendering();
+    }
+
+    m_frameCounter++;
 }
 
 void EditorTest::Temporary_Setup()
 {
     AssetManager::KSoftAssetRef<CoreObject::StaticMesh> softVikingRoomMesh = Core::KEngine::Get().GetAsset<CoreObject::StaticMesh>("viking_room");
     AssetManager::KSoftAssetRef<CoreObject::Texture2D> softVikingRoomTexture = Core::KEngine::Get().GetAsset<CoreObject::Texture2D>("texture");
-
-    Core::KSharedPtr<CoreObject::StaticMesh> vikingRoomMesh = softVikingRoomMesh.Get();
-    Core::KSharedPtr<CoreObject::Texture2D> vikingRoomTexture = softVikingRoomTexture.Get();
 
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, glm::vec3(0.0f, 0.0f, -5.0f));
@@ -166,14 +228,15 @@ void EditorTest::Temporary_Setup()
 
     glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
 
-    CoreRuntime::Temporary_StaticMeshModel tempModel;
-    tempModel.model = glm::transpose(model);
-    tempModel.normal = normalMatrix;
+    CoreRuntime::Temporary_Object vikingRoom;
+    vikingRoom.name = "viking_room";
+    vikingRoom.model = glm::transpose(model);
+    vikingRoom.normal = normalMatrix;
+    vikingRoom.mesh = softVikingRoomMesh;
+    vikingRoom.texture = softVikingRoomTexture;
+    vikingRoom.shaders = { "forwardSharedRendering.vert", "forwardSharedRendering.frag" };
 
-    CoreRuntime::Temporary_Material material;
-    material.shaders = { "base.vert", "unlit.frag" };
-
-    m_currentScene->Temporary_AddStaticMesh(tempModel, material, vikingRoomMesh, vikingRoomTexture);
+    m_currentScene->Temporary_AddObject(vikingRoom);
 }
 
 END_NAMESPACE_KAYOU

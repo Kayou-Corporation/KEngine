@@ -30,7 +30,6 @@ void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* render
     //m_currentSceneResourcesCache = Core::KUniquePtr<SceneResourcesCache>();
 
     CreateContextResources();
-
 }
 
 void SceneRenderer::CloseScene()
@@ -43,7 +42,7 @@ void SceneRenderer::CloseScene()
     m_weakSceneReference = nullptr;
 }
 
-void SceneRenderer::PrepareSceneDraw()
+void SceneRenderer::Record()
 {
     //const std::vector<Temporary_StaticMeshModel>& m_staticMeshModels = m_weakSceneReference->GetStaticMeshModels();
     //const std::vector<Temporary_Material>& m_staticMeshesTexturesShaders = m_weakSceneReference->GetStaticMeshesTexturesShaders();
@@ -61,7 +60,54 @@ void SceneRenderer::PrepareSceneDraw()
 
 void SceneRenderer::CreateContextResources()
 {
+    ResourceID globalPositionsID = m_resourceIdAllocator.Allocate();
+
+    ShaderResourceReference globalPositionsShaderReference
+    {
+        globalPositionsID,
+
+        ShaderResourceType::DescriptorSet,
+
+        {
+            DescriptorSetSubResource
+            {
+                "models",
+                0,
+                Core::DescriptorType::StorageBuffer,
+                1
+            }
+        },
+
+        {}
+    };
+
+    // TODO : Implement this
+    SceneResourceReference globalPositionsSceneReference {};
+
+
     ResourceReference globalPositionsReference
+    {
+        // Owner :
+        "SceneRenderer",
+        m_weakSceneReference->GetContextID(),
+
+        // Resource :
+        "globalModels",
+        globalPositionsID,
+
+        // Context :
+        ResourceScope::Context,
+
+        globalPositionsShaderReference,
+
+        globalPositionsSceneReference
+    };
+
+    m_contextResources.push_back(globalPositionsReference);
+    m_currentSceneShadersCache->CreateResourceCache(globalPositionsShaderReference, GLOBALLAYOUT_SHADER_NAME);
+    // m_currentSceneResourceCache->CreateResourceCache(globalPositionsSceneReference);
+
+    /*ResourceReference globalPositionsReference
     {
         GLOBALLAYOUT_LAYOUT_POSITIONS,
 
@@ -69,7 +115,7 @@ void SceneRenderer::CreateContextResources()
 
         ResourceScope::Context,
 
-        ResourceType::DescriptorSet,
+        ShaderResourceType::DescriptorSet,
 
         {
             DescriptorSetSubResource
@@ -86,8 +132,6 @@ void SceneRenderer::CreateContextResources()
         "SceneRenderer",
         m_weakSceneReference->GetContextID()
     };
-    m_contextResources.push_back(globalPositionsReference);
-    m_currentSceneShadersCache->CreateResourceCache(globalPositionsReference, GLOBALLAYOUT_SHADER_NAME);
 
     ResourceReference globalTexturesReference
    {
@@ -97,7 +141,7 @@ void SceneRenderer::CreateContextResources()
 
        ResourceScope::Context,
 
-       ResourceType::DescriptorSet,
+       ShaderResourceType::DescriptorSet,
 
        {
            DescriptorSetSubResource
@@ -125,7 +169,7 @@ void SceneRenderer::CreateContextResources()
 
        ResourceScope::Context,
 
-       ResourceType::DescriptorSet,
+       ShaderResourceType::DescriptorSet,
 
        {
            DescriptorSetSubResource
@@ -143,7 +187,7 @@ void SceneRenderer::CreateContextResources()
        m_weakSceneReference->GetContextID()
    };
     m_currentSceneShadersCache->CreateResourceCache(globalSamplersReference, GLOBALLAYOUT_SHADER_NAME);
-    m_contextResources.push_back(globalSamplersReference);
+    m_contextResources.push_back(globalSamplersReference);*/
 }
 
 void SceneRenderer::DestroyContextResources()
@@ -153,6 +197,36 @@ void SceneRenderer::DestroyContextResources()
         m_currentSceneShadersCache->DestroyResourceCache(resource.resourceID);
     }
     m_contextResources.clear();
+}
+
+void SceneRenderer::CreateWorldResources()
+{
+
+}
+
+void SceneRenderer::DestroyWorldResources()
+{
+
+}
+
+//void SceneRenderer::CreateGroupsResources()
+//{
+//
+//}
+//
+//void SceneRenderer::DestroyGroupsResources()
+//{
+//
+//}
+
+void SceneRenderer::CreateObjectsResources()
+{
+    
+}
+
+void SceneRenderer::DestroyObjectsResources()
+{
+    
 }
 
 END_NAMESPACE_CORERUNTIME

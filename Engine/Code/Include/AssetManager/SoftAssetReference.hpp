@@ -14,6 +14,11 @@ class KSoftAssetRef
     friend class Asset;
 
 public:
+    KSoftAssetRef()
+        : m_id(static_cast<uint32_t>(-1)), m_registry(nullptr)
+    {
+    }
+
     uint32_t GetID() const {return m_id;}
 
     bool IsValid() const

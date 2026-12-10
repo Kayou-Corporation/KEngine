@@ -29,9 +29,8 @@ struct ShaderCache
     ~ShaderCache() = default;
 
     /// Description of the cache
-    std::string name;
     ResourceID ID;
-    ResourceType type;
+    ShaderResourceType type;
     std::string shaderSource;
 
     /// Resources associated with the cache
@@ -42,7 +41,7 @@ struct ShaderCache
 
 /*
  *
- * Hold the scene descriptors, on global scene, on scope (pass), on draw (pipeline), on object
+ * Hold the scene descriptors
  *
  */
 class SceneShadersCache
@@ -61,8 +60,20 @@ public:
         m_dataTable = nullptr;
     }
 
-    void CreateResourceCache(const ResourceReference& resource, const std::string& shaderName);
+    void CreateResourceCache(const ShaderResourceReference& resource, const std::string& shaderName);
     void DestroyResourceCache(ResourceID id);
+
+    ShaderCache GetResourceCache(ResourceID id)
+    {
+        if (m_cacheMap.find(id) == m_cacheMap.end())
+        {
+            spdlog::error("SceneShadersCache::GetResourceCache : Invalid resource ID, no cache found for this resource");
+            return ShaderCache();
+        }
+
+        uint32_t cacheIndex = m_cacheMap[id];
+        return m_cache[cacheIndex];
+    }
 
 private:
     bool MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource& resource);

@@ -31,9 +31,8 @@ SceneShadersCache::SceneShadersCache()
     m_cache.reserve(64);
 }
 
-void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, const std::string &shaderName)
+void SceneShadersCache::CreateResourceCache(const ShaderResourceReference &resource, const std::string &shaderName)
 {
-    (void)resource;
     if (!m_dataTable)
     {
         spdlog::error("SceneShadersCache::CreateResourceCache : Invalid ShadersDataTable pointer, cannot create resource cache for resource");
@@ -42,7 +41,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 
     const Renderer3D::ShaderBindingData& shaderData = m_dataTable->GetShaderBindingData(shaderName);
 
-    if (resource.resourceType == ResourceType::DescriptorSet)
+    if (resource.resourceType == ShaderResourceType::DescriptorSet)
     {
         const std::vector<DescriptorSetSubResource>& resourceSubResources = resource.descriptorSetSubResources;
 
@@ -80,8 +79,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 
                 // Actual cache creation
                 ShaderCache cache;
-                cache.name = resource.resourceName;
-                cache.ID = resource.resourceID;
+                cache.ID = resource.ownerID;
                 cache.type = resource.resourceType;
                 cache.shaderSource = shaderName;
 
@@ -95,7 +93,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                     poolSpecs.poolForArray = true;
 
                     Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
-                    m_specialResourcesPool[resource.resourceID] = pool;
+                    m_specialResourcesPool[resource.ownerID] = pool;
 
                     descriptor = device->CreateDescriptorSet(match, pool);
                 }
@@ -107,7 +105,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
                 cache.descriptorSets = descriptor;
 
                 m_cache.push_back(cache);
-                m_cacheMap[resource.resourceID] = m_cache.size() - 1;
+                m_cacheMap[resource.ownerID] = m_cache.size() - 1;
             }
         }
     }
@@ -115,7 +113,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
     {
         if (shaderData.emptyConstants)
         {
-            spdlog::error("SceneShadersCache::CreateResourceCache : Shader {} has no push constant layout, cannot create resource cache for resource {}", shaderName, resource.resourceName);
+            spdlog::error("SceneShadersCache::CreateResourceCache : Shader {} has no push constant layout", shaderName);
             return;
         }
 
@@ -154,15 +152,14 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 
                 // Actual cache creation
                 ShaderCache cache;
-                cache.name = resource.resourceName;
-                cache.ID = resource.resourceID;
+                cache.ID = resource.ownerID;
                 cache.type = resource.resourceType;
                 cache.shaderSource = shaderName;
 
                 Core::PushConstantHandle pushConstant = device->CreatePushConstant(match);
                 cache.pushConstants = pushConstant;
                 m_cache.push_back(cache);
-                m_cacheMap[resource.resourceID] = m_cache.size() - 1;
+                m_cacheMap[resource.ownerID] = m_cache.size() - 1;
             }
         }
     }
@@ -175,7 +172,7 @@ void SceneShadersCache::DestroyResourceCache(ResourceID id)
     ShaderCache& cache = m_cache[cacheIndex];
 
     Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
-    if (cache.type == ResourceType::DescriptorSet)
+    if (cache.type == ShaderResourceType::DescriptorSet)
     {
         if (m_specialResourcesPool.find(id) != m_specialResourcesPool.end())
         {

@@ -18,10 +18,11 @@ enum class ResourceScope
     Context  = 0, // Context (rendering context boundless resources (textures, positions, samplers)
     World    = 1, // World (Camera, lights, etc...)
     Group    = 2, // Group (Common data for a certain pipeline)
-    Object   = 3  // per object (push constants, dynamic UBOs, etc.)
+    Object   = 3  // per object (push constants, dynamic UBOs, etc...)
 };
 
-enum class ResourceType
+// ------------ Shader reource --------------- //
+enum class ShaderResourceType
 {
     DescriptorSet,
     PushConstant
@@ -43,24 +44,57 @@ struct PushConstantSubResource
     uint32_t                       dataSize;
 };
 
-struct ResourceReference
+// Represent 1 descriptor set
+struct ShaderResourceReference
 {
+    ResourceID                             ownerID;
 
-    std::string                       resourceName;
-    ResourceID                        resourceID;
-
-    // Resource data :
-    ResourceScope                     resourceScope;
-    ResourceType                         resourceType;
+    ShaderResourceType                     resourceType;
 
     // Can only use one at a time
-    std::vector<DescriptorSetSubResource> descriptorSetSubResources;
-    std::vector<PushConstantSubResource> pushConstantSubResources;
+    std::vector<DescriptorSetSubResource>  descriptorSetSubResources;
+    std::vector<PushConstantSubResource>   pushConstantSubResources;
+};
 
-    // Owner
+// ------------ Scene resource --------------- //
+enum class SceneResourceType
+{
+    Buffer,
+    Image,
+    Sampler,
+    RawData
+};
+
+struct SceneSubResource
+{
+    std::string             resourceName;
+    SceneResourceType       resourceType;
+};
+
+struct SceneResourceReference
+{
+    ResourceID                             ownerID;
+
+    std::vector<SceneSubResource>        subResources;
+};
+
+
+// ------------ Resource --------------- //
+// Might be useless, just create sceneResourceCache from the shader cache, it hold all the informations needed.
+struct ResourceReference
+{
+    // Owner scene object
     std::string                        ownerName;
     EntityID                           ownerId;
 
+    // Resource
+    std::string                       resourceName;
+    ResourceID                        resourceID;
+
+    ResourceScope                     resourceScope;
+
+    ShaderResourceReference           shaderResourceReference;
+    SceneResourceReference            sceneResourceReference;
 };
 
 
