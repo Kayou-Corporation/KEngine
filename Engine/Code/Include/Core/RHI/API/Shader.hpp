@@ -115,6 +115,7 @@ struct PushConstantBinding
     std::string name{};
     uint32_t offset = 0;
     size_t size = 0;
+    ShaderDataType type;
 };
 
 struct PushConstantDescription
@@ -162,6 +163,7 @@ private:
     static std::vector<VertexAttributeLayout> ReflectVertexInputs(slang::ProgramLayout* layout);
 
     static inline ShaderDataType GetFormatFromSlangType(slang::TypeLayoutReflection* typeLayout);
+    static inline ShaderDataType GetFormatFromSlangType(slang::VariableLayoutReflection* subField);
     static inline uint32_t GetFormatSize(ShaderDataType format);
 
 	void WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const;
@@ -268,6 +270,64 @@ inline ShaderDataType ShaderCompiler::GetFormatFromSlangType(slang::TypeLayoutRe
         case 4: return ShaderDataType::Uint32_4;
         default: return ShaderDataType::Uint32_1;
         }
+    }
+    return ShaderDataType::Float32_1;
+}
+
+inline ShaderDataType ShaderCompiler::GetFormatFromSlangType(slang::VariableLayoutReflection* subField)
+{
+    if (!subField)
+        return ShaderDataType::Float32_1;
+
+    slang::TypeLayoutReflection* typeLayout = subField->getTypeLayout();
+    if (!typeLayout)
+        return ShaderDataType::Float32_1;
+
+    auto kind = typeLayout->getKind();
+    auto scalarType = typeLayout->getScalarType();
+
+    uint32_t elementCount = 1;
+    if (kind == slang::TypeReflection::Kind::Vector)
+    {
+        elementCount = static_cast<uint32_t>(typeLayout->getElementCount());
+    }
+
+    if (scalarType == slang::TypeReflection::ScalarType::Float32)
+    {
+        switch (elementCount)
+        {
+        case 1: return ShaderDataType::Float32_1;
+        case 2: return ShaderDataType::Float32_2;
+        case 3: return ShaderDataType::Float32_3;
+        case 4: return ShaderDataType::Float32_4;
+        default: return ShaderDataType::Float32_1;
+        }
+    }
+    else if (scalarType == slang::TypeReflection::ScalarType::Int32)
+    {
+        switch (elementCount)
+        {
+        case 1: return ShaderDataType::Int32_1;
+        case 2: return ShaderDataType::Int32_2;
+        case 3: return ShaderDataType::Int32_3;
+        case 4: return ShaderDataType::Int32_4;
+        default: return ShaderDataType::Int32_1;
+        }
+    }
+    else if (scalarType == slang::TypeReflection::ScalarType::UInt32)
+    {
+        switch (elementCount)
+        {
+        case 1: return ShaderDataType::Uint32_1;
+        case 2: return ShaderDataType::Uint32_2;
+        case 3: return ShaderDataType::Uint32_3;
+        case 4: return ShaderDataType::Uint32_4;
+        default: return ShaderDataType::Uint32_1;
+        }
+    }
+    else if (scalarType == slang::TypeReflection::ScalarType::Bool)
+    {
+        return ShaderDataType::Bool_1;
     }
 
     return ShaderDataType::Float32_1;

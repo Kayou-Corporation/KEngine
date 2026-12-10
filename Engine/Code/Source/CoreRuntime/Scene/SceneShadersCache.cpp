@@ -42,9 +42,10 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
 
     const Renderer3D::ShaderBindingData& shaderData = m_dataTable->GetShaderBindingData(shaderName);
 
-    const std::vector<SubResourceReference>& resourceSubResources = resource.subResources;
     if (resource.resourceType == ResourceType::DescriptorSet)
     {
+        const std::vector<DescriptorSetSubResource>& resourceSubResources = resource.descriptorSetSubResources;
+
         bool foundMatch = false;
         Core::DescriptorSetLayoutHandle match;
 
@@ -60,7 +61,7 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
             bool matchBinding = false;
             for (uint32_t i = 0; i < resourceSubResources.size(); ++i)
             {
-                matchBinding = MatchResourceWithBinding(layoutBidings[i], resourceSubResources[i]);
+                matchBinding = MatchDescriptorSetSubResourceWithBinding(layoutBidings[i], resourceSubResources[i]);
             }
 
             if (matchBinding)
@@ -117,26 +118,86 @@ void SceneShadersCache::CreateResourceCache(const ResourceReference &resource, c
             spdlog::error("SceneShadersCache::CreateResourceCache : Shader {} has no push constant layout, cannot create resource cache for resource {}", shaderName, resource.resourceName);
             return;
         }
-        //const Core::PushConstantLayoutHandle layout = shaderData.pushConstantLayouts;
 
-        //if (layout->GetSize() != resourceSubResources.size())
-        //{
-        //    spdlog::error("SceneShadersCache::CreateResourceCache : Push constant layout size mismatch for shader {} and resource {}", shaderName, resource.resourceName);
-        //    return;
-        //}
+        const std::vector<PushConstantSubResource>& resourceSubResources = resource.pushConstantSubResources;
+
+        bool foundMatch = false;
+        Core::PushConstantLayoutHandle match;
+        for (const Core::PushConstantLayoutHandle& layout : shaderData.pushConstantLayouts)
+        {
+            const std::vector<Core::PushConstantBinding>& layoutBindings = layout->GetBindings();
+
+            if (layoutBindings.size() != resourceSubResources.size())
+            {
+                continue;
+            }
+
+            bool matchBinding = false;
+            for (uint32_t i = 0; i < resourceSubResources.size(); ++i)
+            {
+                matchBinding = MatchPushConstantSubResourceWithBinding(layoutBindings[i], resourceSubResources[i]);
+            }
+
+            if (matchBinding)
+            {
+                foundMatch = true;
+                match = layout;
+                break;
+            }
+        }
+
+        if (foundMatch)
+        {
+            if (match != nullptr)
+            {
+                Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+
+                // Actual cache creation
+                ShaderCache cache;
+                cache.name = resource.resourceName;
+                cache.ID = resource.resourceID;
+                cache.type = resource.resourceType;
+                cache.shaderSource = shaderName;
+
+                Core::PushConstantHandle pushConstant = device->CreatePushConstant(match);
+                cache.pushConstants = pushConstant;
+                m_cache.push_back(cache);
+                m_cacheMap[resource.resourceID] = m_cache.size() - 1;
+            }
+        }
     }
 }
 
 void SceneShadersCache::DestroyResourceCache(ResourceID id)
 {
-    (void)id;
-    //uint32_t cacheIndex = m_cacheMap[id];
-    //Core::KEngine::Get().GetDevice()->DestroyDescriptorSet(m_cache[cacheIndex].descriptorSets,);
-    //m_cache.erase(m_cache.begin() + cacheIndex);
-    //m_cacheMap.erase(id);
+    uint32_t cacheIndex = m_cacheMap[id];
+
+    ShaderCache& cache = m_cache[cacheIndex];
+
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+    if (cache.type == ResourceType::DescriptorSet)
+    {
+        if (m_specialResourcesPool.find(id) != m_specialResourcesPool.end())
+        {
+            device->DestroyDescriptorSet(cache.descriptorSets, m_specialResourcesPool[id]);
+            device->DestroyDescriptorPool(m_specialResourcesPool[id]);
+            m_specialResourcesPool.erase(id);
+        }
+        else
+        {
+            device->DestroyDescriptorSet(cache.descriptorSets, m_globalPool);
+        }
+    }
+    else // PushConstant
+    {
+        device->DestroyPushConstant(cache.pushConstants);
+    }
+
+    m_cache.erase(m_cache.begin() + cacheIndex);
+    m_cacheMap.erase(id);
 }
 
-bool SceneShadersCache::MatchResourceWithBinding(Core::Binding binding, const SubResourceReference &resource)
+bool SceneShadersCache::MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource &resource)
 {
     if (resource.subResourceBindingID != binding.index)
     {
@@ -149,6 +210,26 @@ bool SceneShadersCache::MatchResourceWithBinding(Core::Binding binding, const Su
     }
 
     if (resource.bindingCount != binding.count)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+bool SceneShadersCache::MatchPushConstantSubResourceWithBinding(Core::PushConstantBinding binding, const PushConstantSubResource &resource)
+{
+    if (resource.dataType != binding.type)
+    {
+        return false;
+    }
+
+    if (resource.dataOffset != binding.offset)
+    {
+        return false;
+    }
+
+    if (resource.dataSize != binding.size)
     {
         return false;
     }

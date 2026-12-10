@@ -72,7 +72,7 @@ void SceneRenderer::CreateContextResources()
         ResourceType::DescriptorSet,
 
         {
-            SubResourceReference
+            DescriptorSetSubResource
             {
                     "models",
                     0,
@@ -80,6 +80,8 @@ void SceneRenderer::CreateContextResources()
                 MAX_DESCRIPTORSETARRAY_SIZE
             }
         },
+
+        {},
 
         "SceneRenderer",
         m_weakSceneReference->GetContextID()
@@ -98,7 +100,7 @@ void SceneRenderer::CreateContextResources()
        ResourceType::DescriptorSet,
 
        {
-           SubResourceReference
+           DescriptorSetSubResource
            {
                "textures",
                0,
@@ -106,6 +108,8 @@ void SceneRenderer::CreateContextResources()
                MAX_DESCRIPTORSETARRAY_SIZE
            }
        },
+
+{},
 
        "SceneRenderer",
        m_weakSceneReference->GetContextID()
@@ -124,7 +128,7 @@ void SceneRenderer::CreateContextResources()
        ResourceType::DescriptorSet,
 
        {
-           SubResourceReference
+           DescriptorSetSubResource
            {
                "samplers",
                0,
@@ -133,17 +137,21 @@ void SceneRenderer::CreateContextResources()
            }
        },
 
+{},
+
        "SceneRenderer",
        m_weakSceneReference->GetContextID()
    };
     m_currentSceneShadersCache->CreateResourceCache(globalSamplersReference, GLOBALLAYOUT_SHADER_NAME);
     m_contextResources.push_back(globalSamplersReference);
-
 }
 
 void SceneRenderer::DestroyContextResources()
 {
-
+    for (const ResourceReference& resource : m_contextResources)
+    {
+        m_currentSceneShadersCache->DestroyResourceCache(resource.resourceID);
+    }
     m_contextResources.clear();
 }
 

@@ -27,12 +27,20 @@ enum class ResourceType
     PushConstant
 };
 
-struct SubResourceReference
+struct DescriptorSetSubResource
 {
     std::string                    subResourceName;
     uint32_t                       subResourceBindingID;
     Core::DescriptorType           bindingType;
     uint32_t                       bindingCount;
+};
+
+struct PushConstantSubResource
+{
+    std::string                    subResourceName;
+    Core::ShaderDataType           dataType;
+    uint32_t                       dataOffset;
+    uint32_t                       dataSize;
 };
 
 struct ResourceReference
@@ -44,14 +52,16 @@ struct ResourceReference
     // Resource data :
     ResourceScope                     resourceScope;
     ResourceType                         resourceType;
-    std::vector<SubResourceReference> subResources;
+
+    // Can only use one at a time
+    std::vector<DescriptorSetSubResource> descriptorSetSubResources;
+    std::vector<PushConstantSubResource> pushConstantSubResources;
 
     // Owner
     std::string                        ownerName;
     EntityID                           ownerId;
 
 };
-
 
 
 END_NAMESPACE_CORERUNTIME

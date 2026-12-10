@@ -65,7 +65,8 @@ public:
     void DestroyResourceCache(ResourceID id);
 
 private:
-    bool MatchResourceWithBinding(Core::Binding binding, const SubResourceReference& resource);
+    bool MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource& resource);
+    bool MatchPushConstantSubResourceWithBinding(Core::PushConstantBinding binding, const PushConstantSubResource& resource);
 
     Renderer3D::ShadersDataTable* m_dataTable;
 

@@ -160,6 +160,7 @@ enum class ShaderDataType
 	Uint32_2,      // uvec2
 	Uint32_3,      // uvec3
 	Uint32_4,      // uvec4
+	Bool_1,		   // Boolean
 
 	Undefined
 };

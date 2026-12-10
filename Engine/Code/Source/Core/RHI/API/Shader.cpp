@@ -400,11 +400,13 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 std::string subfieldName = subField->getName();
                 uint32_t subfieldOffset = static_cast<uint32_t>(subField->getOffset(SLANG_PARAMETER_CATEGORY_UNIFORM));
                 uint32_t subfieldSize = static_cast<uint32_t>(subField->getTypeLayout()->getSize(SLANG_PARAMETER_CATEGORY_UNIFORM));
+                ShaderDataType type = GetFormatFromSlangType(subField);
 
                 PushConstantBinding pushConstantBinding;
                 pushConstantBinding.name = subfieldName;
                 pushConstantBinding.offset = subfieldOffset;
                 pushConstantBinding.size = subfieldSize;
+                pushConstantBinding.type = type;
                 pushConstant.bindings.push_back(pushConstantBinding);
             }
         }
@@ -645,6 +647,7 @@ void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<Pu
 
             Core::Write(out, binding.offset);
             Core::Write(out, binding.size);
+            Core::Write(out, binding.type);
         }
     }
 }
@@ -770,6 +773,7 @@ std::vector<PushConstantDescription> ShaderCompiler::ReadPushConstants(std::ifst
 
             Core::Read(in, binding.offset);
             Core::Read(in, binding.size);
+            Core::Read(in, binding.type);
         }
     }
 
