@@ -536,6 +536,7 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 		RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 		RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
 		RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
+		RHIVulkanDescriptor->SetScope(SLANGDescriptor.scope);
 
 		std::vector<vk::DescriptorBindingFlags> bindingFlags;
 		bindingFlags.reserve(SLANGDescriptor.bindings.size());
@@ -555,7 +556,6 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 			binding.binding = vulkanBinding;
 
 			RHIVulkanDescriptor->AddBinding(binding);
-			RHIVulkanDescriptor->AddRHIBinding(SLANGBinding);
 
 			if (SLANGBinding.isBindlessArray)
 			{
@@ -611,6 +611,8 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 			RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 			RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
 			RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
+			RHIVulkanDescriptor->SetScope(SLANGDescriptor.scope);
+
 
 			std::vector<vk::DescriptorBindingFlags> bindingFlags;
 			bindingFlags.reserve(SLANGDescriptor.bindings.size());
@@ -630,7 +632,6 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 				binding.binding = vulkanBinding;
 
 				RHIVulkanDescriptor->AddBinding(binding);
-				RHIVulkanDescriptor->AddRHIBinding(SLANGBinding);
 
 				if (SLANGBinding.isBindlessArray)
 				{
@@ -689,6 +690,7 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 			RHIVulkanDescriptor->SetName(SLANGDescriptor.name);
 			RHIVulkanDescriptor->SetIndex(SLANGDescriptor.index);
 			RHIVulkanDescriptor->SetShaderBinding(SLANGDescriptor.bindings);
+			RHIVulkanDescriptor->SetScope(SLANGDescriptor.scope);
 
 			std::vector<vk::DescriptorBindingFlags> bindingFlags;
 			bindingFlags.reserve(SLANGDescriptor.bindings.size());
@@ -708,7 +710,6 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 				binding.binding = vulkanBinding;
 
 				RHIVulkanDescriptor->AddBinding(binding);
-				RHIVulkanDescriptor->AddRHIBinding(SLANGBinding);
 
 				if (SLANGBinding.isBindlessArray)
 				{
@@ -786,6 +787,7 @@ std::vector<PushConstantLayoutHandle> VulkanDevice::CreatePushConstantLayouts(Sh
 			RHIVulkanPushConstants->SetName(SLANGShaderPushConstants[i].name);
 			RHIVulkanPushConstants->SetSize(static_cast<uint32_t>(SLANGShaderPushConstants[i].size));
 			RHIVulkanPushConstants->SetStage(SLANGShaderPushConstants[i].stage);
+			RHIVulkanPushConstants->SetScope(SLANGShaderPushConstants[i].scope);
 
 			std::vector<PushConstantBinding> bindings = SLANGShaderPushConstants[i].bindings;
 			for (uint32_t j = 0; j < bindings.size(); ++j)
@@ -830,6 +832,7 @@ PushConstantLayoutHandle VulkanDevice::CreatePushConstantLayout(ShaderHandle RHI
 			RHIVulkanPushConstant->SetName(SLANGShaderPushConstants[i].name);
 			RHIVulkanPushConstant->SetSize(static_cast<uint32_t>(SLANGShaderPushConstants[i].size));
 			RHIVulkanPushConstant->SetStage(SLANGShaderPushConstants[i].stage);
+			RHIVulkanPushConstant->SetScope(SLANGShaderPushConstants[i].scope);
 
 			std::vector<PushConstantBinding> bindings = SLANGShaderPushConstants[i].bindings;
 			for (uint32_t j = 0; j < bindings.size(); ++j)

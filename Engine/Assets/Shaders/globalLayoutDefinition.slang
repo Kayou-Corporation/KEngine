@@ -1,6 +1,15 @@
 // globalLayoutDefinition.slang
 
-// Set O --- FrameData ---
+[__AttributeUsage(_AttributeTargets.Var)]
+struct ScopeAttribute
+{
+    int scope; // 0 = Context, 1 = World, 2 = Group, 3 = Object
+};
+#define CONTEXT 0
+#define WORLD 1
+#define GROUP 2
+#define OBJECT 3
+
 struct Camera
 {
     float4x4 cameraVP;
@@ -20,6 +29,7 @@ struct FrameData
     ConstantBuffer<Camera> camera; // UniformBuffer
     StructuredBuffer<Light> lights; // SSBO (StorageBuffer)
 };
+[Scope(CONTEXT)]
 ParameterBlock<FrameData> frameData;
 
 struct Object
@@ -37,6 +47,7 @@ struct DrawData
     //Texture2D texture2D;
     //SamplerState sampler;
 };
+[Scope(CONTEXT)]
 ParameterBlock<DrawData> drawData;
 
 // Set 2 --- ParticleData ---
@@ -44,25 +55,30 @@ struct ParticleData
 {
     StructuredBuffer<float4> positions;
 };
+[Scope(WORLD)]
 ParameterBlock<ParticleData> particleData;
 
 struct TextureHeap
 {
     Texture2D textures[];
 };
+[Scope(CONTEXT)]
 ParameterBlock<TextureHeap> globalTextures;
-
-struct ModelHeap
-{
-    StructuredBuffer<Object> models;
-};
-ParameterBlock<ModelHeap> globalModels;
 
 struct SamplerHeap
 {
     SamplerState samplers[];
 };
+[Scope(CONTEXT)]
 ParameterBlock<SamplerHeap> globalSamplers;
+
+struct ModelHeap
+{
+    StructuredBuffer<Object> models;
+};
+[Scope(CONTEXT)]
+ParameterBlock<ModelHeap> globalModels;
+
 
 struct PushConstants
 {
@@ -71,5 +87,6 @@ struct PushConstants
      int samplerID;
 };
 
-[push_constant]
+[push_constant] [Scope(OBJECT)]
 PushConstants pc;
+

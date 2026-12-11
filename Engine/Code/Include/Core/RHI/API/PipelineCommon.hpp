@@ -19,15 +19,18 @@ public:
 	KAPI bool GetHasBoundless() const { return hasBoundless; }
 	KAPI const std::vector<Binding>& GetShaderBindings() const { return m_shaderBindings; }
 	KAPI const std::unordered_map<Core::DescriptorType, uint32_t> GetShaderBindingsRange() const;
+	KAPI uint32_t GetScope() const { return m_scope; }
 
 	KAPI void SetName(std::string name) { m_descriptorName = name; }
 	KAPI void SetIndex(uint32_t index) { m_descriptorIndex = index; }
 	KAPI void SetHasBoundless(bool array) { hasBoundless = array; }
 	KAPI void SetShaderBinding(const std::vector<Binding>& bindings) { m_shaderBindings = bindings; }
+	KAPI void SetScope(uint32_t scope) { m_scope = scope; }
 
 protected:
 	std::string m_descriptorName;
 	uint32_t m_descriptorIndex;
+	uint32_t m_scope;
 	bool hasBoundless = false;
 	std::vector<Binding> m_shaderBindings;
 };
@@ -42,15 +45,18 @@ public:
 	KAPI uint32_t GetSize() const { return m_totalSize; }
 	KAPI ShaderStage GetStage() const { return m_stage; }
 	KAPI std::vector<PushConstantBinding> GetBindings() const { return m_bindings; }
+	KAPI uint32_t GetScope() const { return m_scope; }
 
 	KAPI void SetName(std::string name) { m_name = name; }
 	KAPI void SetSize(uint32_t offset) { m_totalSize = offset; }
 	KAPI void SetStage(ShaderStage stage) { m_stage = stage; }
+	KAPI void SetScope(uint32_t scope) { m_scope = scope; }
 
 protected:
 	std::string  m_name;
 	ShaderStage m_stage;
 	uint32_t m_totalSize;
+	uint32_t m_scope;
 	std::vector<PushConstantBinding> m_bindings;
 };
 

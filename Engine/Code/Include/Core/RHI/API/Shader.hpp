@@ -97,6 +97,7 @@ struct Descriptor
 {
     uint32_t index = UINT32_MAX;
     std::string name{};
+    uint32_t scope = 0;
     std::vector<Binding> bindings{};
 
     bool operator==(const Descriptor& other) const
@@ -123,6 +124,7 @@ struct PushConstantDescription
     std::string name{};
     size_t size = 0;
     uint32_t offset = 0;
+    uint32_t scope = 0;
     ShaderStage stage{};
 
     std::vector<PushConstantBinding> bindings{};
@@ -159,8 +161,9 @@ public:
 
 private:
     ShaderData Compile(const std::string& file, const std::string& content, const std::string& entry, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout) const;
-    static ShaderData Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout);
+    ShaderData Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout) const;
     static std::vector<VertexAttributeLayout> ReflectVertexInputs(slang::ProgramLayout* layout);
+    uint32_t GetScope(slang::VariableLayoutReflection* field) const;
 
     static inline ShaderDataType GetFormatFromSlangType(slang::TypeLayoutReflection* typeLayout);
     static inline ShaderDataType GetFormatFromSlangType(slang::VariableLayoutReflection* subField);

@@ -65,6 +65,27 @@ void SceneRenderer::Record()
 
 void SceneRenderer::CreateContextResources()
 {
+    // Resource reference
+    /*
+     * // Represent the list of associated resources of an entity (entity can be the context, the world, or an object)
+     * unordered_map<EntityID, ResourceReference> m_resourcesMap
+     *
+     * ResourceReference :
+     *  - EntityID ownerID
+     *  - std::string ownerName
+     *
+     *  - ResourceID resourceID
+     *  - std::string resourceName
+     *
+     *    // List of descriptorSet or PushConstant
+     *  - std::vector<ShaderResourceReference> shaderResources
+     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
+     *  - std::vector<SceneResourceReference> sceneResources
+     *
+     *
+     * Need to create a system to automaticely create all resources from object depending on shader.
+     *
+     */
     ResourceID globalPositionsID = m_resourceIdAllocator.Allocate();
 
     ShaderResourceReference globalPositionsShaderReference

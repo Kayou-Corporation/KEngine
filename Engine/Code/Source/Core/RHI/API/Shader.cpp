@@ -266,7 +266,7 @@ ShaderData ShaderCompiler::Compile(const std::string& file, const std::string& c
     return bin;
 }
 
-ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout)
+ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout) const
 {
     // Reflect vertex input layout if this is a vertex shader
     if (stage == ShaderStage::Vertex)
@@ -314,10 +314,12 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
 
             uint32_t setIndex = field->getBindingIndex();
             std::string setName = field->getName();
+            uint32_t scope = GetScope(field);
 
             Descriptor &descriptorSet = descriptorMap[setIndex];
             descriptorSet.index = setIndex;
             descriptorSet.name = setName;
+            descriptorSet.scope = scope;
 
             slang::TypeLayoutReflection *elementTypeLayout = typeLayout->getElementTypeLayout();
             const uint32_t bindingCount = elementTypeLayout->getFieldCount();
@@ -381,12 +383,14 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
 
             uint32_t size = static_cast<uint32_t>(elementTypeLayout->getSize());
             uint32_t offset = static_cast<uint32_t>(field->getOffset());
+            uint32_t scope = GetScope(field);
 
             PushConstantDescription& pushConstant = pushConstantMap[pushConstantIdx];
             pushConstant.name = name;
             pushConstant.size = size;
             pushConstant.offset = offset;
             pushConstant.stage = isGlobalLayout ? ShaderStage::All : stage;
+            pushConstant.scope = scope;
 
             pushConstantIdx++;
 
@@ -520,6 +524,34 @@ std::vector<VertexAttributeLayout> ShaderCompiler::ReflectVertexInputs(slang::Pr
     return attributes;
 }
 
+uint32_t ShaderCompiler::GetScope(slang::VariableLayoutReflection *field) const
+{
+    if (!field)
+        return -1;
+
+    slang::VariableReflection* varReflection = field->getVariable();
+    if (!varReflection)
+        return -1;
+
+    slang::Attribute* scopeAttr = varReflection->findAttributeByName(m_globalSession.get(),"Scope");
+
+    if (!scopeAttr)
+    {
+        scopeAttr = varReflection->findAttributeByName(m_globalSession.get(),"ScopeAttribute");
+    }
+
+    if (scopeAttr && scopeAttr->getArgumentCount() > 0)
+    {
+        int scopeValue = 0;
+        if (SLANG_SUCCEEDED(scopeAttr->getArgumentValueInt(0, &scopeValue)))
+        {
+            return scopeValue;
+        }
+    }
+
+    return -1;
+}
+
 void ShaderCompiler::WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const
 {
     WriteReflectionDataSize(out, bin);
@@ -600,6 +632,7 @@ void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<Desc
         {
             Core::Write(out, descriptor.name[i]);
         }
+        Core::Write(out, descriptor.scope);
 
         uint32_t bindingCount = static_cast<uint32_t>(descriptor.bindings.size());
         Core::Write(out, bindingCount);
@@ -634,6 +667,7 @@ void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<Pu
 
         Core::Write(out, pushConstant.size);
         Core::Write(out, pushConstant.offset);
+        Core::Write(out, pushConstant.scope);
         Core::Write(out, pushConstant.stage);
 
         uint32_t bindingsCount = static_cast<uint32_t>(pushConstant.bindings.size());
@@ -716,7 +750,7 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
             Core::Read(in, nameChar);
             descriptors[i].name += nameChar;
         }
-
+        Core::Read(in, descriptors[i].scope);
 
 		uint32_t bindingCount;
 		Core::Read(in, bindingCount);
@@ -756,6 +790,7 @@ std::vector<PushConstantDescription> ShaderCompiler::ReadPushConstants(std::ifst
 
         Core::Read(in, pushConstants[i].size);
         Core::Read(in, pushConstants[i].offset);
+        Core::Read(in, pushConstants[i].scope);
         Core::Read(in, pushConstants[i].stage);
 
         uint32_t bindingsCount = 0;

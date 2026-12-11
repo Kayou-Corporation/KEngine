@@ -32,7 +32,6 @@ public:
 
 	void SetHandle(vk::DescriptorSetLayout layout) { m_descriptorSetLayout = layout; }
 	void AddBinding(VulkanBinding binding) { m_bindings.push_back(binding); }
-	void AddRHIBinding(Binding binding) {m_shaderBindings.push_back(binding);}
 
 private:
 	vk::DescriptorSetLayout m_descriptorSetLayout;
