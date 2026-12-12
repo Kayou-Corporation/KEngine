@@ -8,6 +8,7 @@ struct FSInput
     float3 camPos : CAMPOS;
 };
 
+[Pass(COLOR_OPAQUE)]
 [shader("fragment")]
 float4 fsMain(FSInput input) : SV_Target
 {

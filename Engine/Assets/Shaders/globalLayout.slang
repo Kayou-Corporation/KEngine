@@ -13,6 +13,7 @@ struct VSOutput
     float4 position : SV_Position;
 };
 
+[Pass(NO_PASS)]
 [shader("vertex")]
 VSOutput vsMain(VSInput input)
 {

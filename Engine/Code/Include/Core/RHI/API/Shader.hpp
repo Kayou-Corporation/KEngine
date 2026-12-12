@@ -137,6 +137,7 @@ struct ShaderData
 #if defined(KWINDOWS)
     std::vector<uint8_t> dxil{};
 #endif
+    uint32_t pass;
     std::vector<Descriptor> descriptors{};
     std::vector<PushConstantDescription> pushConstants{};
     std::vector<VertexAttributeLayout> vertexAttributes{};
@@ -164,6 +165,8 @@ private:
     ShaderData Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout) const;
     static std::vector<VertexAttributeLayout> ReflectVertexInputs(slang::ProgramLayout* layout);
     uint32_t GetScope(slang::VariableLayoutReflection* field) const;
+    uint32_t GetPass(slang::ProgramLayout* layout) const;
+
 
     static inline ShaderDataType GetFormatFromSlangType(slang::TypeLayoutReflection* typeLayout);
     static inline ShaderDataType GetFormatFromSlangType(slang::VariableLayoutReflection* subField);
@@ -215,10 +218,12 @@ public:
 
     virtual void SetIsGlobalLayout(const bool isGlobalLayout) { m_isGlobalLayout = isGlobalLayout; }
     virtual void SetUsesGlobalLayout(const bool usesGlobalLayout) { m_usesGlobalLayout = usesGlobalLayout; }
+    virtual void SetShaderPass(const uint32_t pass) { m_associatedPass = pass; }
 
 protected:
     std::string m_name;
     ShaderStage m_type{};
+    uint32_t m_associatedPass;
 	std::vector<Descriptor> m_descriptors{};
 	std::vector<PushConstantDescription> m_pushConstants{};
     std::vector<VertexAttributeLayout> m_vertexAttributes{};

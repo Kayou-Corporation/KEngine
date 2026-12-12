@@ -17,6 +17,7 @@ struct VSOutput
     float3 camPos : CAMPOS;
 };
 
+[Pass(COLOR_OPAQUE)]
 [shader("vertex")]
 VSOutput vsMain(VSInput input)
 {

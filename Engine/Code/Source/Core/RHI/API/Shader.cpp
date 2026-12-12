@@ -289,6 +289,8 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
         }
     }
 
+    bin.pass = GetPass(layout);
+
     if (!isGlobalLayout && usesGlobalLayout)
         return bin;
 
@@ -552,11 +554,43 @@ uint32_t ShaderCompiler::GetScope(slang::VariableLayoutReflection *field) const
     return -1;
 }
 
+uint32_t ShaderCompiler::GetPass(slang::ProgramLayout *layout) const
+{
+    if (!layout)
+        return -1;
+
+    slang::EntryPointReflection* entryPoint = layout->getEntryPointByIndex(0);
+    if (!entryPoint)
+        return -1;
+
+    slang::FunctionReflection* funcReflection = entryPoint->getFunction();
+    if (!funcReflection)
+        return -1;
+
+    slang::Attribute* passAttr = funcReflection->findAttributeByName(m_globalSession.get(), "Pass");
+    if (!passAttr)
+    {
+        passAttr = funcReflection->findAttributeByName(m_globalSession.get(), "PassAttribute");
+    }
+
+    if (passAttr && passAttr->getArgumentCount() > 0)
+    {
+        int passValue = 0;
+        if (SLANG_SUCCEEDED(passAttr->getArgumentValueInt(0, &passValue)))
+        {
+            return static_cast<uint32_t>(passValue);
+        }
+    }
+
+    return -1;
+}
+
 void ShaderCompiler::WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const
 {
     WriteReflectionDataSize(out, bin);
     WriteVertexAttributes(out, bin.vertexAttributes);
     WriteVertexBindings(out, bin.vertexBindings);
+    Core::Write(out, bin.pass);
 
     if (!isGlobalLayout && usesGlobalLayout)
         return;
@@ -723,6 +757,7 @@ void ShaderCompiler::ReadReflectionData(std::ifstream& in, ShaderData& bin, bool
 {
     bin.vertexAttributes = ReadVertexAttributes(in);
     bin.vertexBindings = ReadVertexBindings(in);
+    Core::Read(in, bin.pass);
 
     if (!isGlobalLayout && usesGlobalLayout)
         return;

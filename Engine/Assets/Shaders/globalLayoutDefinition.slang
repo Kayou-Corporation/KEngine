@@ -5,10 +5,20 @@ struct ScopeAttribute
 {
     int scope; // 0 = Context, 1 = World, 2 = Group, 3 = Object
 };
-#define CONTEXT 0
-#define WORLD 1
-#define GROUP 2
-#define OBJECT 3
+static const int CONTEXT = 0;
+static const int WORLD = 1;
+static const int GROUP = 2;
+static const int OBJECT = 3;
+
+[__AttributeUsage(_AttributeTargets.Function)]
+struct PassAttribute
+{
+    int passType;
+};
+
+static const int NO_PASS = 0;
+static const int COLOR_OPAQUE = 1;
+static const int SHADOW = 2;
 
 struct Camera
 {

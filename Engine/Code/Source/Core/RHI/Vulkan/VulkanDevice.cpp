@@ -511,6 +511,7 @@ ShaderHandle VulkanDevice::CreateShader(const std::string& file, const ShaderSta
 	shader->SetVertexBindings(bin.vertexBindings);
 	shader->SetIsGlobalLayout(isGlobalLayout);
 	shader->SetUsesGlobalLayout(usesGlobalLayout);
+	shader->SetShaderPass(bin.pass);
 
 	m_compiledShaders[file] = shader;
 
