@@ -60,20 +60,23 @@ public:
         m_dataTable = nullptr;
     }
 
-    void CreateResourceCache(const ShaderResourceReference& resource, const std::string& shaderName);
-    void DestroyResourceCache(ResourceID id);
+    // std::vector<ShaderResourceReference> CreateResourceCache(EntityID ownwerID, std::string ownerName, std::vector<std::string> shadersName);
+    //
+    //
+     //void CreateResourceCache(const ShaderResourceReference& resource, const std::string& shaderName);
+    //void DestroyResourceCache(ResourceID id);
 
-    ShaderCache GetResourceCache(ResourceID id)
-    {
-        if (m_cacheMap.find(id) == m_cacheMap.end())
-        {
-            spdlog::error("SceneShadersCache::GetResourceCache : Invalid resource ID, no cache found for this resource");
-            return ShaderCache();
-        }
-
-        uint32_t cacheIndex = m_cacheMap[id];
-        return m_cache[cacheIndex];
-    }
+    //ShaderCache GetResourceCache(ResourceID id)
+    //{
+    //    if (m_cacheMap.find(id) == m_cacheMap.end())
+    //    {
+    //        spdlog::error("SceneShadersCache::GetResourceCache : Invalid resource ID, no cache found for this resource");
+    //        return ShaderCache();
+    //    }
+//
+    //    uint32_t cacheIndex = m_cacheMap[id];
+    //    return m_cache[cacheIndex];
+    //}
 
 private:
     bool MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource& resource);

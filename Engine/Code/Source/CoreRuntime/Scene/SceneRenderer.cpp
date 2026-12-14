@@ -8,7 +8,7 @@
 
 BEGIN_NAMESPACE_CORERUNTIME
 
-void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* rendererShadersDataTable)
+void SceneRenderer::OpenScene(Scene* scene, Renderer3D::Renderer3D* renderer)
 {
     if (!scene)
     {
@@ -16,17 +16,24 @@ void SceneRenderer::OpenScene(Scene* scene, Renderer3D::ShadersDataTable* render
         return;
     }
 
-    if (!rendererShadersDataTable)
+    if (!renderer)
     {
-        spdlog::error("SceneRenderer::OpenScene : Invalid renderer shaders data table pointer");
+        spdlog::error("SceneRenderer::OpenScene : Invalid renderer pointer");
         return;
     }
 
+    // Scene :
     m_weakSceneReference = scene;
-    m_rendererShadersDataTable = rendererShadersDataTable;
 
+    // Renderer :
+    m_weakRendererReference = renderer;
+    m_weakRendererShadersDataTable = renderer->GetShaderDataTable().Get();
+
+    // Scene shaders cache :
     m_currentSceneShadersCache = Core::MakeUnique<SceneShadersCache>();
-    m_currentSceneShadersCache->SetDataTable(m_rendererShadersDataTable);
+    m_currentSceneShadersCache->SetDataTable(m_weakRendererShadersDataTable);
+
+    // Scene resources cache :
     //m_currentSceneResourcesCache = Core::KUniquePtr<SceneResourcesCache>();
 
     CreateContextResources();
@@ -65,72 +72,77 @@ void SceneRenderer::Record()
 
 void SceneRenderer::CreateContextResources()
 {
-    // Resource reference
-    /*
-     * // Represent the list of associated resources of an entity (entity can be the context, the world, or an object)
-     * unordered_map<EntityID, ResourceReference> m_resourcesMap
-     *
-     * ResourceReference :
-     *  - EntityID ownerID
-     *  - std::string ownerName
-     *
-     *  - ResourceID resourceID
-     *  - std::string resourceName
-     *
-     *    // List of descriptorSet or PushConstant
-     *  - std::vector<ShaderResourceReference> shaderResources
-     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
-     *  - std::vector<SceneResourceReference> sceneResources
-     *
-     *
-     * Need to create a system to automaticely create all resources from object depending on shader.
-     *
-     */
-    ResourceID globalPositionsID = m_resourceIdAllocator.Allocate();
-
-    ShaderResourceReference globalPositionsShaderReference
-    {
-        globalPositionsID,
-
-        ShaderResourceType::DescriptorSet,
-
-        {
-            DescriptorSetSubResource
-            {
-                "models",
-                0,
-                Core::DescriptorType::StorageBuffer,
-                1
-            }
-        },
-
-        {}
-    };
-
-    // TODO : Implement this
-    SceneResourceReference globalPositionsSceneReference {};
+    EntityID contextID = m_weakSceneReference->GetContextID();
+    std::string contextName = "RenderingContext";
 
 
-    ResourceReference globalPositionsReference
-    {
-        // Owner :
-        "SceneRenderer",
-        m_weakSceneReference->GetContextID(),
 
-        // Resource :
-        "globalModels",
-        globalPositionsID,
+    //ResourceID globalPositionsID = m_resourceIdAllocator.Allocate();
 
-        // Context :
-        ResourceScope::Context,
+    // ShaderResourceReference globalPositionsShaderReference = m_currentSceneShadersCache->CreateResourceCache({"globalLayout.vert"})
+    // std::vector<SceneResourceReference>
 
-        globalPositionsShaderReference,
+    //ResourceReference globalPositionsReference
+    //{
+    //    // Owner :
+    //    "RenderingContext",
+    //    m_weakSceneReference->GetContextID(),
+//
+    //    // Resource :
+    //    "globalModels",
+    //    globalPositionsID,
+//
+    //    // Context :
+    //    ResourceScope::Context,
+//
+    //    //globalPositionsShaderReference,
+////
+    //    //globalPositionsSceneReference
+    //};
 
-        globalPositionsSceneReference
-    };
+    //ShaderResourceReference globalPositionsShaderReference
+    //{
+    //    globalPositionsID,
+//
+    //    ShaderResourceType::DescriptorSet,
+//
+    //    {
+    //        DescriptorSetSubResource
+    //        {
+    //            "models",
+    //            0,
+    //            Core::DescriptorType::StorageBuffer,
+    //            1
+    //        }
+    //    },
+//
+    //    {}
+    //};
+//
+    //// TODO : Implement this
+    //SceneResourceReference globalPositionsSceneReference {};
+//
+//
+    //ResourceReference globalPositionsReference
+    //{
+    //    // Owner :
+    //    "SceneRenderer",
+    //    m_weakSceneReference->GetContextID(),
+//
+    //    // Resource :
+    //    "globalModels",
+    //    globalPositionsID,
+//
+    //    // Context :
+    //    ResourceScope::Context,
+//
+    //    globalPositionsShaderReference,
+//
+    //    globalPositionsSceneReference
+    //};
 
-    m_contextResources.push_back(globalPositionsReference);
-    m_currentSceneShadersCache->CreateResourceCache(globalPositionsShaderReference, GLOBALLAYOUT_SHADER_NAME);
+    //m_contextResources.push_back(globalPositionsReference);
+    //m_currentSceneShadersCache->CreateResourceCache(globalPositionsShaderReference, GLOBALLAYOUT_SHADER_NAME);
     // m_currentSceneResourceCache->CreateResourceCache(globalPositionsSceneReference);
 
     /*ResourceReference globalPositionsReference
@@ -218,11 +230,54 @@ void SceneRenderer::CreateContextResources()
 
 void SceneRenderer::DestroyContextResources()
 {
-    for (const ResourceReference& resource : m_contextResources)
-    {
-        m_currentSceneShadersCache->DestroyResourceCache(resource.resourceID);
-    }
-    m_contextResources.clear();
+    /*
+     * WorkFlow :
+     * // List of associated resources of an Entity :
+     * std::unordered_map<Entity, std::vector<ResourceReference>>
+     * Exemple :
+     *  EntityID = 01245, Resources : ColorPass descriptorSet & Buffer, Shadow pass descriptorSet & buffer, etc...
+     *
+     * ResourceReference :
+     *  - EntityID ownerID
+     *  - std::string ownerName
+     *
+     *  - ResourceID resourceID
+     *  - std::string resourceName
+     *  - PassType passType;
+     *
+     *    // List of descriptorSet or PushConstant
+     *  - ShaderResourceReference shaderResourceReference
+     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
+     *  - std::vector<SceneResourceReference> sceneResources
+     *
+     */
+    // Resource reference
+    /*
+     * // Represent the list of associated resources of an entity (entity can be the context, the world, or an object)
+     * unordered_map<EntityID, ResourceReference> m_resourcesMap
+     *
+     * ResourceReference :
+     *  - EntityID ownerID
+     *  - std::string ownerName
+     *
+     *  - ResourceID resourceID
+     *  - std::string resourceName
+     *
+     *    // List of descriptorSet or PushConstant
+     *  - std::vector<ShaderResourceReference> shaderResources
+     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
+     *  - std::vector<SceneResourceReference> sceneResources
+     *
+     *
+     * Need to create a system to automaticely create all resources from object depending on shader.
+     *
+     */
+    //for (const ResourceReference& resource : m_contextResources)
+    //{
+    //    m_currentSceneShadersCache->DestroyResourceCache(resource.resourceID);
+    //    // Automatic
+    //}
+    //m_contextResources.clear();
 }
 
 void SceneRenderer::CreateWorldResources()
@@ -247,7 +302,15 @@ void SceneRenderer::DestroyWorldResources()
 
 void SceneRenderer::CreateObjectsResources()
 {
-    
+    std::unordered_map<EntityID, Temporary_Object> entities = m_weakSceneReference->GetEntities();
+    for (const auto& [entityID, object] : entities)
+    {
+        EntityID ownerID = entityID;
+        std::string ownerName = object.name;
+
+        // Base resource reference :
+
+    }
 }
 
 void SceneRenderer::DestroyObjectsResources()

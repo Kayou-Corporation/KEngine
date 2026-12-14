@@ -10,7 +10,7 @@
 #include "Scene.hpp"
 #include "SceneShadersCache.hpp"
 //#include "SceneResourcesCache.hpp"
-#include "ShadersDataTable.hpp"
+#include "Renderer3D/Renderer3D.hpp"
 
 BEGIN_NAMESPACE_CORERUNTIME
 
@@ -22,13 +22,27 @@ class SceneShadersCache;
 #define GLOBALLAYOUT_LAYOUT_TEXTURES "globalTextures"
 #define GLOBALLAYOUT_LAYOUT_SAMPLERS "globalSamplers"
 
+struct TestResourceReference
+{
+    // Owner :
+    EntityID ownerID;
+    std::string ownerName;
+
+    // Actual Resource :
+    ResourceID resourceID;
+    std::string resourceName;
+
+    // Cache :
+    ShaderResourceReference shaderResourceReference;
+};
+
 class SceneRenderer
 {
 public:
     SceneRenderer() = default;
     ~SceneRenderer() = default;
 
-    void OpenScene(Scene* scene, Renderer3D::ShadersDataTable* rendererShadersDataTable);
+    void OpenScene(Scene* scene, Renderer3D::Renderer3D* renderer);
     void Update();
     void CloseScene();
 
@@ -55,18 +69,27 @@ private:
 
     // Store as pointer not to increase reference, will probably implement weak_pointer for this ?
     Scene* m_weakSceneReference;
-    Renderer3D::ShadersDataTable* m_rendererShadersDataTable;
+    Renderer3D::Renderer3D* m_weakRendererReference;
+    Renderer3D::ShadersDataTable* m_weakRendererShadersDataTable;
 
     Core::KUniquePtr<SceneShadersCache> m_currentSceneShadersCache;
     //Core::KUniquePtr<SceneResourcesCache> m_currentSceneResourcesCache;
 
-    std::vector<ResourceReference> m_contextResources;
-    std::vector<ResourceReference> m_worldResources;
-    std::vector<ResourceReference> m_groupsResources;
-    std::vector<ResourceReference> m_objectsResources;
+
+    // Unique list of resources for the context (boundless textures, sampler, SSBO positions)
+    std::pair<EntityID, std::vector<ResourceReference>> m_contextResources;
+
+    // TODO : Implement this :
+    //std::pair<EntityID, std::vector<ResourceReference>> m_worldResources;
+
+    // List of associated resources to an entity
+    std::unordered_map<EntityID, std::vector<ResourceReference>> m_objectsResources;
 
     // ID Managment :
     Core::IDAllocator<ResourceID> m_resourceIdAllocator;
+
+    // Test :
+
 };
 
 END_NAMESPACE_CORERUNTIME

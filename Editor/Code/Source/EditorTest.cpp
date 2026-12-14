@@ -36,7 +36,7 @@ void EditorTest::Init()
     Temporary_Setup();
 
     m_currentSceneRenderer = Core::MakeUnique<CoreRuntime::SceneRenderer>();
-    m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D->GetShaderDataTable().Get());
+    m_currentSceneRenderer->OpenScene(m_currentScene.Get(), m_renderer3D.Get());
 }
 
 void EditorTest::Shutown()

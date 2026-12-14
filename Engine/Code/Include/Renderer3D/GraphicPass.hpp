@@ -10,10 +10,16 @@
 
 BEGIN_NAMESPACE_3DRENDERER
 
+enum class PassType : uint32_t
+{
+    NoPass = 0,
+    ColorOpaque = 1,
+};
 struct GraphicPassDesc
 {
     // Name
     std::string name;
+    PassType type = PassType::NoPass;
 
     // Attachments
     // Single color attachment support for now

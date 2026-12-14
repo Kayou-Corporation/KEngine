@@ -18,7 +18,6 @@ struct PassAttribute
 
 static const int NO_PASS = 0;
 static const int COLOR_OPAQUE = 1;
-static const int SHADOW = 2;
 
 struct Camera
 {

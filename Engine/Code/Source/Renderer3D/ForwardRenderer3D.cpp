@@ -100,6 +100,7 @@ void ForwardRenderer3D::CreateBasePass()
     // Create the base graphic pass
     GraphicPassDesc basePassDesc;
     basePassDesc.name = "BasePass";
+    basePassDesc.type = PassType::ColorOpaque;
 
     // Base color :
     Core::RenderingAttachment colorAttachment;
