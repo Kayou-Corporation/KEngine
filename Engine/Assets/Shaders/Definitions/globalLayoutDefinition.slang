@@ -1,6 +1,8 @@
 // globalLayoutDefinition.slang
 
-__exported import "Definitions/ResourceDefinition.slang";
+module globalLayoutDefinition;
+
+__exported import ResourceDefinition;
 
 
 struct Camera

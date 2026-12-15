@@ -1,6 +1,7 @@
 ﻿// ShaderDefinition.slang
 // Define all shader functions attributes available
 
+module ShaderDefinition;
 
 // ---------------- PASS ---------------- //
 /**
@@ -24,5 +25,5 @@ struct PassAttribute
     int passType;
 };
 
-static const int NO_PASS = 0;
-static const int COLOR_OPAQUE = 1;
+public static const int NO_PASS = 0;
+public static const int COLOR_OPAQUE = 1;

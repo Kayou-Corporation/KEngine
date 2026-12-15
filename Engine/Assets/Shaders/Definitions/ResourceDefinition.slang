@@ -1,6 +1,8 @@
 ﻿// ResourceDefinition.slang
 // Define all resources attributes available
 
+module ResourceDefinition;
+
 // ---------------- SCOPE ---------------- //
 /**
  * Description : Specifies the scope of a resource.
@@ -23,10 +25,10 @@ struct ScopeAttribute
 };
 
 // SCOPE
-static const int CONTEXT = 0;
-static const int WORLD = 1;
-static const int GROUP = 2;
-static const int OBJECT = 3;
+public static const int CONTEXT = 0;
+public static const int WORLD = 1;
+public static const int GROUP = 2;
+public static const int OBJECT = 3;
 
 
 // ---------------- BUFFER ---------------- //
@@ -63,12 +65,12 @@ struct BufferMemoryAccess
 };
 
 // USAGE :
-static const int GPUONLY = 0;
-static const int UPLOAD = 1;
-static const int READBACK = 2;
-static const int DYNAMIC = 3;
+public static const int GPUONLY = 0;
+public static const int UPLOAD = 1;
+public static const int READBACK = 2;
+public static const int DYNAMIC = 3;
 
 // ACCESS :
-static const int NEVER_MAP = 0;
-static const int ON_UPDATE_MAP = 1;
-static const int ALWAYS_MAP = 2;
+public static const int NEVER_MAP = 0;
+public static const int ON_UPDATE_MAP = 1;
+public static const int ALWAYS_MAP = 2;

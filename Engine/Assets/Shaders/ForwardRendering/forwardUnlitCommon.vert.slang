@@ -1,6 +1,5 @@
-// base.vert.slang
-
-import "globalLayoutDefinition";
+﻿import globalLayoutDefinition;
+import ShaderDefinition;
 
 struct VSInput
 {
@@ -19,17 +18,18 @@ struct VSOutput
     float3 camPos : CAMPOS;
 };
 
+[Pass(COLOR_OPAQUE)]
 [shader("vertex")]
 VSOutput vsMain(VSInput input)
 {
     VSOutput o;
 
     // Transform Vertex position into world pos
-    float4 world = mul(drawData.object.model, float4(input.position, 1));
+    float4 world = mul(globalModels.models[pc.modelID].model, float4(input.position, 1));
     o.worldPos = world.xyz;
 
     // Transform normal position into world pos
-    o.normal = mul((float3x3)drawData.object.normalMatrix, input.normal).xyz;
+    o.normal = mul((float3x3)globalModels.models[pc.modelID].normalMatrix, input.normal).xyz;
 
     // Don't transform texCord, keep in UV space
     o.uv = input.uv;
