@@ -61,7 +61,7 @@ void SceneRenderer::Record()
     //const std::vector<Temporary_Material>& m_staticMeshesTexturesShaders = m_weakSceneReference->GetStaticMeshesTexturesShaders();
     //const std::vector<Core::KSharedPtr<CoreObject::StaticMesh>>& m_staticMeshes = m_weakSceneReference->GetStaticMeshes();
     //const std::vector<Core::KSharedPtr<CoreObject::Texture2D>>& m_staticMeshesTextures = m_weakSceneReference->GetStaticMeshesTextures();
-//
+    //
     //for (uint32_t i = 0; i < m_staticMeshModels.size(); i++)
     //{
     //    Temporary_StaticMeshModel model = m_staticMeshModels[i];

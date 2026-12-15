@@ -920,18 +920,6 @@ DescriptorSetHandle VulkanDevice::CreateDescriptorSet(DescriptorSetLayoutHandle 
 
 	std::vector<VulkanBinding> bindings = RHIVulkanLayout->GetAllBindings();
 
-	std::map<vk::DescriptorType, uint32_t> descriptors;
-	for (const VulkanBinding& binding : bindings)
-	{
-		if (descriptors.find(binding.binding.descriptorType) != descriptors.end())
-		{
-			descriptors[binding.binding.descriptorType] += binding.binding.descriptorCount;
-		}
-		else
-		{
-			descriptors.emplace(binding.binding.descriptorType, binding.binding.descriptorCount);
-		}
-	}
 	RHIVulkanDescriptorSet->SetBindings(bindings);
 	const std::vector<Binding>& RHIShaderBindings = RHIVulkanLayout->GetShaderBindings();
 	RHIVulkanDescriptorSet->SetRHIBindings(RHIShaderBindings);
@@ -939,10 +927,21 @@ DescriptorSetHandle VulkanDevice::CreateDescriptorSet(DescriptorSetLayoutHandle 
 	vk::DescriptorPool vkPool = RHIVulkanPool->GetHandle();
 	vk::DescriptorSetLayout vkLayout = RHIVulkanLayout->GetHandle();
 
+	uint32_t variableDescriptorCount = MAX_DESCRIPTORSETARRAY_SIZE;
+	vk::DescriptorSetVariableDescriptorCountAllocateInfo variableCountInfo{};
+
+
 	vk::DescriptorSetAllocateInfo allocInfo{};
 	allocInfo.descriptorSetCount = 1;
 	allocInfo.descriptorPool = vkPool;
 	allocInfo.pSetLayouts = &vkLayout;
+
+	if (RHIVulkanLayout->GetHasBoundless())
+	{
+		variableCountInfo.descriptorSetCount = 1;
+		variableCountInfo.pDescriptorCounts = &variableDescriptorCount;
+		allocInfo.pNext = &variableCountInfo;
+	}
 
 	std::vector<vk::DescriptorSet> descriptorSet = VK_CHECK_RESULT(m_handle.allocateDescriptorSets(allocInfo), "Coundn't allocate descriptor sets");
 

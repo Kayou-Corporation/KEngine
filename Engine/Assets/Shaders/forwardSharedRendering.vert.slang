@@ -1,4 +1,5 @@
 ﻿import "globalLayoutDefinition";
+import "Definitions/ShaderDefinition.slang";
 
 struct VSInput
 {

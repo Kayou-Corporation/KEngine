@@ -9,7 +9,8 @@
 #include "RHI/API/DescriptorSet.hpp"
 
 BEGIN_NAMESPACE_CORE
-    std::string GetShaderName(const std::string& path)
+
+std::string GetShaderName(const std::string& path)
 {
     std::filesystem::path p(path);
     return p.stem().string();

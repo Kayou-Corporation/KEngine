@@ -1,5 +1,5 @@
 ﻿import "globalLayoutDefinition";
-
+import "Definitions/ShaderDefinition.slang";
 struct FSInput
 {
     float3 normal : NORMAL;
