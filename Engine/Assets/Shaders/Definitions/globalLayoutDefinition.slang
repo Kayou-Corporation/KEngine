@@ -5,58 +5,58 @@ module globalLayoutDefinition;
 __exported import ResourceDefinition;
 
 
-struct Camera
+public struct Camera
 {
-    float4x4 cameraVP;
-    float3 cameraPos;
+    public float4x4 cameraVP;
+    public float3 cameraPos;
 };
-struct FrameData
+public struct FrameData
 {
     [BufferMemoryAccess(UPLOAD, ALWAYS_MAP)]
-    ConstantBuffer<Camera> camera;
+    public ConstantBuffer<Camera> camera;
 };
 [Scope(WORLD)]
-ParameterBlock<FrameData> frameData;
+public ParameterBlock<FrameData> frameData;
 
-struct ObjectTransform
+public struct ObjectTransform
 {
-    float4x4 model;
-    float4x4 normalMatrix;
+    public float4x4 model;
+    public float4x4 normalMatrix;
 };
 
 // Unbound DescriptorSet representing the list of all textures in use in the scene.
-struct TextureHeap
+public struct TextureHeap
 {
-    Texture2D textures[];
+    public Texture2D textures[];
 };
 [Scope(CONTEXT)]
-ParameterBlock<TextureHeap> globalTextures;
+public ParameterBlock<TextureHeap> globalTextures;
 
 // Unbound DescriptorSet representing the list of all samplers in use in the scene.
-struct SamplerHeap
+public struct SamplerHeap
 {
-    SamplerState samplers[];
+    public SamplerState samplers[];
 };
 [Scope(CONTEXT)]
-ParameterBlock<SamplerHeap> globalSamplers;
+public ParameterBlock<SamplerHeap> globalSamplers;
 
 // DescriptorSet representing the list of all positions of all objects in the scene.
-struct ModelHeap
+public struct ModelHeap
 {
     [BufferMemoryAccess(DYNAMIC, ALWAYS_MAP)]
-    StructuredBuffer<ObjectTransform> models;
+    public StructuredBuffer<ObjectTransform> models;
 };
 [Scope(CONTEXT)]
-ParameterBlock<ModelHeap> globalModels;
+public ParameterBlock<ModelHeap> globalModels;
 
 // Index representing which position, texture & sampler to use for an object
-struct PushConstants
+public struct PushConstants
 {
-     int textureID;
-     int modelID;
-     int samplerID;
+     public int textureID;
+     public int modelID;
+     public int samplerID;
 };
 
 [push_constant] [Scope(OBJECT)]
-PushConstants pc;
+public PushConstants pc;
 

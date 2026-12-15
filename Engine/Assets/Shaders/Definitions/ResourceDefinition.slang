@@ -12,7 +12,7 @@ module ResourceDefinition;
  * ParameterBlock<FrameData> frameData;
  */
 [__AttributeUsage(_AttributeTargets.Var)]
-struct ScopeAttribute
+public struct ScopeAttribute
 {
     /**
     * Defines when the resource will be used during the drawing of a scene
@@ -21,7 +21,7 @@ struct ScopeAttribute
     * - GROUP (2): The resource is bind on a group of objects per pipeline, thus every shader of this group will access it (Common data of certain pipeline, etc...)
     * - OBJECT (3): The resource is bind on a single object, thus only the shader of this object will access it (Object specification, etc...)
     */
-    int scope;
+    public int scope;
 };
 
 // SCOPE
@@ -44,7 +44,7 @@ public static const int OBJECT = 3;
  * StructuredBuffer<InstanceData> g_Instances;
  */
 [__AttributeUsage(_AttributeTargets.Var)]
-struct BufferMemoryAccess
+public struct BufferMemoryAccess
 {
     /**
      * Defines where the buffer resides in memory and its intended data flow:
@@ -53,7 +53,7 @@ struct BufferMemoryAccess
      * - READBACK (2): GPU-to-CPU transfer memory used to read compute or render results back on the host.
      * - DYNAMIC (3): Host-visible memory optimized for frequent CPU writes and GPU reads (e.g., per-frame constants or instance data).
      */
-    int usage;
+    public int usage;
 
     /**
      * Defines the CPU virtual address mapping lifetime for the buffer:
@@ -61,7 +61,7 @@ struct BufferMemoryAccess
      * - ON_UPDATE_MAP (1): The buffer is temporarily mapped only during explicit data upload or readback operations, then unmapped.
      * - ALWAYS_MAP (2): The buffer remains persistently mapped in CPU memory for its entire lifetime to avoid map/unmap overhead.
      */
-    int access;
+    public int access;
 };
 
 // USAGE :

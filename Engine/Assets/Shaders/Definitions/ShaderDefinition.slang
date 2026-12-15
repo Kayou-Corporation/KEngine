@@ -15,14 +15,14 @@ module ShaderDefinition;
  * }
  */
 [__AttributeUsage(_AttributeTargets.Function)]
-struct PassAttribute
+public struct PassAttribute
 {
     /**
     *   Defines the type of pass the shader function will be used in:
     *   - NO_PASS (0): The shader function is not associated with any specific pass
     *   - COLOR_OPAQUE (1): The shader function will be used in an opaque color pass
     */
-    int passType;
+    public int passType;
 };
 
 public static const int NO_PASS = 0;
