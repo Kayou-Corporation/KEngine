@@ -56,18 +56,18 @@ void ForwardRenderer3D::CreateShaderTable()
 {
     // Create the shader data table
 
-    ShaderEntry globalLayoutShade =
+    ShaderEntry globalLayoutShader =
     {
-        "globalLayout",
+        "globalLayoutCompiler",
         Core::ShaderStage::Vertex,
         true,
         true
     };
-    m_shaderDataTable->AddShaderEntry(globalLayoutShade, true);
+    m_shaderDataTable->AddShaderEntry(globalLayoutShader, true);
 
     ShaderEntry baseUnlitVertex =
     {
-        "forwardSharedRendering.vert",
+        "ForwardRendering/forwardUnlitCommon.vert",
         Core::ShaderStage::Vertex,
         true,
         false
@@ -76,7 +76,7 @@ void ForwardRenderer3D::CreateShaderTable()
 
     ShaderEntry baseUnlitFragment =
     {
-        "forwardSharedRendering.frag",
+        "ForwardRendering/forwardUnlitCommon.frag",
         Core::ShaderStage::Fragment,
         true,
         false

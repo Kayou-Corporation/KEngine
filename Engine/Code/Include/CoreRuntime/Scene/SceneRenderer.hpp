@@ -16,7 +16,7 @@ BEGIN_NAMESPACE_CORERUNTIME
 
 class SceneShadersCache;
 
-#define GLOBALLAYOUT_SHADER_NAME "globalLayout"
+#define GLOBALLAYOUT_SHADER_NAME "globalLayoutCompiler"
 
 #define GLOBALLAYOUT_LAYOUT_POSITIONS "globalModels"
 #define GLOBALLAYOUT_LAYOUT_TEXTURES "globalTextures"
