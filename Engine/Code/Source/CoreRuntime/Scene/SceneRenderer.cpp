@@ -1,5 +1,6 @@
 ﻿#include "Scene/SceneRenderer.hpp"
 
+#include "Engine/KEngine.hpp"
 #include "Scene/Scene.hpp"
 #include "RHI/API/PipelineCommon.hpp"
 #include "RHI/API/DescriptorPool.hpp"
@@ -72,250 +73,72 @@ void SceneRenderer::Record()
 
 void SceneRenderer::CreateContextResources()
 {
-    EntityID contextID = m_weakSceneReference->GetContextID();
-    std::string contextName = "RenderingContext";
+    // globalShader resource :
+    std::vector<ShaderResourceReference> contextResourceReference = m_currentSceneShadersCache->CreateOwnerlessResourcesCache({GLOBALLAYOUT_NAME}, {ResourceScope::World, ResourceScope::Group, ResourceScope::Object});
 
+    // Context :
+    //EntityID contextID = m_weakSceneReference->GetContextID();
+    //std::string contextName = "RenderingContext";
 
-
+    // global pos
     //ResourceID globalPositionsID = m_resourceIdAllocator.Allocate();
+    std::string globalPositionsName = GLOBALLAYOUT_LAYOUT_POSITIONS;
+    ShaderResourceReference globalPositionsShaderResourceReference = AssociateNamelessShaderResourceToResourceReference(globalPositionsName, contextResourceReference);
 
-    // ShaderResourceReference globalPositionsShaderReference = m_currentSceneShadersCache->CreateResourceCache({"globalLayout.vert"})
-    // std::vector<SceneResourceReference>
+    //Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
 
-    //ResourceReference globalPositionsReference
-    //{
-    //    // Owner :
-    //    "RenderingContext",
-    //    m_weakSceneReference->GetContextID(),
+    //Core::BufferSpecs SSBOPositionsSpecs;
+    //SSBOPositionsSpecs.primaryUsage = Core::BufferUsage::Storage;
+    //SSBOPositionsSpecs.size = MAX_OBJECT * (2 * sizeof(glm::mat4));
+    //SSBOPositionsSpecs.memoryAccess = Core::MemoryAccess::Dynamic;
+    //SSBOPositionsSpecs.pipelineStage = Core::PipelineStage::VertexShader;
+    //SSBOPositionsSpecs.isPersistentMapped = true;
 //
-    //    // Resource :
-    //    "globalModels",
-    //    globalPositionsID,
-//
-    //    // Context :
-    //    ResourceScope::Context,
-//
-    //    //globalPositionsShaderReference,
-////
-    //    //globalPositionsSceneReference
-    //};
+    //Core::BufferHandle SSBOPositions = device->CreateBuffer(SSBOPositionsSpecs);
+    //void* data = SSBOPositions->GetMappedData();
+    //memccpy(data, nullptr, 0, SSBOPositions->GetSize());
+    //device->FlushBufferMemory(SSBOPositions, 0, SSBOPositions->GetSize());
 
-    //ShaderResourceReference globalPositionsShaderReference
-    //{
-    //    globalPositionsID,
-//
-    //    ShaderResourceType::DescriptorSet,
-//
-    //    {
-    //        DescriptorSetSubResource
-    //        {
-    //            "models",
-    //            0,
-    //            Core::DescriptorType::StorageBuffer,
-    //            1
-    //        }
-    //    },
-//
-    //    {}
-    //};
-//
-    //// TODO : Implement this
-    //SceneResourceReference globalPositionsSceneReference {};
-//
-//
-    //ResourceReference globalPositionsReference
-    //{
-    //    // Owner :
-    //    "SceneRenderer",
-    //    m_weakSceneReference->GetContextID(),
-//
-    //    // Resource :
-    //    "globalModels",
-    //    globalPositionsID,
-//
-    //    // Context :
-    //    ResourceScope::Context,
-//
-    //    globalPositionsShaderReference,
-//
-    //    globalPositionsSceneReference
-    //};
+    // global textures :
+    //ResourceID globalTexturesID = m_resourceIdAllocator.Allocate();
+    std::string globalTexturesName = GLOBALLAYOUT_LAYOUT_TEXTURES;
+    ShaderResourceReference globalTexturesShaderResourceReference = AssociateNamelessShaderResourceToResourceReference(globalTexturesName, contextResourceReference);
 
-    //m_contextResources.push_back(globalPositionsReference);
-    //m_currentSceneShadersCache->CreateResourceCache(globalPositionsShaderReference, GLOBALLAYOUT_SHADER_NAME);
-    // m_currentSceneResourceCache->CreateResourceCache(globalPositionsSceneReference);
 
-    /*ResourceReference globalPositionsReference
-    {
-        GLOBALLAYOUT_LAYOUT_POSITIONS,
+    // global samplers :
+    //ResourceID globalSamplersID = m_resourceIdAllocator.Allocate();
+    std::string globalSamplersName = GLOBALLAYOUT_LAYOUT_SAMPLERS;
+    ShaderResourceReference globalSamplersShaderResourceReference = AssociateNamelessShaderResourceToResourceReference(globalSamplersName, contextResourceReference);
 
-        m_resourceIdAllocator.Allocate(),
+    // Associate these resources to the each global.
 
-        ResourceScope::Context,
-
-        ShaderResourceType::DescriptorSet,
-
-        {
-            DescriptorSetSubResource
-            {
-                    "models",
-                    0,
-                    Core::DescriptorType::StorageBuffer,
-                MAX_DESCRIPTORSETARRAY_SIZE
-            }
-        },
-
-        {},
-
-        "SceneRenderer",
-        m_weakSceneReference->GetContextID()
-    };
-
-    ResourceReference globalTexturesReference
-   {
-       GLOBALLAYOUT_LAYOUT_TEXTURES,
-
-       m_resourceIdAllocator.Allocate(),
-
-       ResourceScope::Context,
-
-       ShaderResourceType::DescriptorSet,
-
-       {
-           DescriptorSetSubResource
-           {
-               "textures",
-               0,
-               Core::DescriptorType::SampledImage,
-               MAX_DESCRIPTORSETARRAY_SIZE
-           }
-       },
-
-{},
-
-       "SceneRenderer",
-       m_weakSceneReference->GetContextID()
-   };
-    m_currentSceneShadersCache->CreateResourceCache(globalTexturesReference, GLOBALLAYOUT_SHADER_NAME);
-    m_contextResources.push_back(globalTexturesReference);
-
-    ResourceReference globalSamplersReference
-   {
-       GLOBALLAYOUT_LAYOUT_SAMPLERS,
-
-       m_resourceIdAllocator.Allocate(),
-
-       ResourceScope::Context,
-
-       ShaderResourceType::DescriptorSet,
-
-       {
-           DescriptorSetSubResource
-           {
-               "samplers",
-               0,
-               Core::DescriptorType::Sampler,
-               MAX_DESCRIPTORSETARRAY_SIZE
-           }
-       },
-
-{},
-
-       "SceneRenderer",
-       m_weakSceneReference->GetContextID()
-   };
-    m_currentSceneShadersCache->CreateResourceCache(globalSamplersReference, GLOBALLAYOUT_SHADER_NAME);
-    m_contextResources.push_back(globalSamplersReference);*/
 }
 
 void SceneRenderer::DestroyContextResources()
 {
-    /*
-     * WorkFlow :
-     * // List of associated resources of an Entity :
-     * std::unordered_map<Entity, std::vector<ResourceReference>>
-     * Exemple :
-     *  EntityID = 01245, Resources : ColorPass descriptorSet & Buffer, Shadow pass descriptorSet & buffer, etc...
-     *
-     * ResourceReference :
-     *  - EntityID ownerID
-     *  - std::string ownerName
-     *
-     *  - ResourceID resourceID
-     *  - std::string resourceName
-     *  - PassType passType;
-     *
-     *    // List of descriptorSet or PushConstant
-     *  - ShaderResourceReference shaderResourceReference
-     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
-     *  - std::vector<SceneResourceReference> sceneResources
-     *
-     */
-    // Resource reference
-    /*
-     * // Represent the list of associated resources of an entity (entity can be the context, the world, or an object)
-     * unordered_map<EntityID, ResourceReference> m_resourcesMap
-     *
-     * ResourceReference :
-     *  - EntityID ownerID
-     *  - std::string ownerName
-     *
-     *  - ResourceID resourceID
-     *  - std::string resourceName
-     *
-     *    // List of descriptorSet or PushConstant
-     *  - std::vector<ShaderResourceReference> shaderResources
-     *    // List of resources (1 SceneResourceReference hold a list of buffer / images)
-     *  - std::vector<SceneResourceReference> sceneResources
-     *
-     *
-     * Need to create a system to automaticely create all resources from object depending on shader.
-     *
-     */
-    //for (const ResourceReference& resource : m_contextResources)
-    //{
-    //    m_currentSceneShadersCache->DestroyResourceCache(resource.resourceID);
-    //    // Automatic
-    //}
-    //m_contextResources.clear();
 }
 
-void SceneRenderer::CreateWorldResources()
+ShaderResourceReference SceneRenderer::AssociateNamelessShaderResourceToResourceReference(const std::string &resourceName, std::vector<ShaderResourceReference> &shaderResources)
 {
-
+    for (ShaderResourceReference& shaderResource : shaderResources)
+    {
+        if (shaderResource.resourceName == resourceName)
+        {
+            return shaderResource;
+        }
+    }
+    spdlog::error("SceneRenderer::AssociateNamelessShaderResourceToResourceReference : Could not find shader resource with name {}", resourceName);
+    return {};
 }
-
-void SceneRenderer::DestroyWorldResources()
-{
-
-}
-
-//void SceneRenderer::CreateGroupsResources()
-//{
-//
-//}
-//
-//void SceneRenderer::DestroyGroupsResources()
-//{
-//
-//}
 
 void SceneRenderer::CreateObjectsResources()
 {
-    std::unordered_map<EntityID, Temporary_Object> entities = m_weakSceneReference->GetEntities();
-    for (const auto& [entityID, object] : entities)
-    {
-        EntityID ownerID = entityID;
-        std::string ownerName = object.name;
 
-        // Base resource reference :
-
-    }
 }
 
 void SceneRenderer::DestroyObjectsResources()
 {
-    
+
 }
 
 END_NAMESPACE_CORERUNTIME

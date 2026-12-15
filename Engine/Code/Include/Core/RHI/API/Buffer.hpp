@@ -35,6 +35,8 @@ public:
 
 	virtual bool GetIsReadOnly() const { return m_isReadOnly; }
 
+	//virtual void FlushMemory(uint32_t offset, uint32_t size) = 0;
+
 protected:
 	uint32_t m_size;
 	MemoryAccess m_access;

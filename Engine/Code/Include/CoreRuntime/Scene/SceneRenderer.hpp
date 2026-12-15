@@ -22,6 +22,8 @@ class SceneShadersCache;
 #define GLOBALLAYOUT_LAYOUT_TEXTURES "globalTextures"
 #define GLOBALLAYOUT_LAYOUT_SAMPLERS "globalSamplers"
 
+#define MAX_OBJECT 64
+
 struct TestResourceReference
 {
     // Owner :
@@ -54,9 +56,7 @@ private:
     void CreateContextResources();
     void DestroyContextResources();
 
-    // World (Camera, lights, etc...)
-    void CreateWorldResources();
-    void DestroyWorldResources();
+    ShaderResourceReference AssociateNamelessShaderResourceToResourceReference(const std::string& resourceName, std::vector<ShaderResourceReference>& shaderResources);
 
     // Group (Certain objects common per pipeline)
     //void CreateGroupsResources();
@@ -79,17 +79,11 @@ private:
     // Unique list of resources for the context (boundless textures, sampler, SSBO positions)
     std::pair<EntityID, std::vector<ResourceReference>> m_contextResources;
 
-    // TODO : Implement this :
-    //std::pair<EntityID, std::vector<ResourceReference>> m_worldResources;
-
     // List of associated resources to an entity
     std::unordered_map<EntityID, std::vector<ResourceReference>> m_objectsResources;
 
     // ID Managment :
     Core::IDAllocator<ResourceID> m_resourceIdAllocator;
-
-    // Test :
-
 };
 
 END_NAMESPACE_CORERUNTIME

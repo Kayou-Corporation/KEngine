@@ -321,6 +321,14 @@ void VulkanDevice::DestroyBuffer(BufferHandle RHIBuffer)
 	vmaDestroyBuffer(m_memoryAllocator, rawBuffer, bufferAllocation);
 }
 
+void VulkanDevice::FlushBufferMemory(BufferHandle buffer, uint32_t offset, uint32_t size)
+{
+	Core::KSharedPtr<VulkanBuffer> RHIVulkanBuffer = StaticCast<VulkanBuffer>(buffer);
+
+	vmaFlushAllocation(m_memoryAllocator, RHIVulkanBuffer->GetAllocation(), offset, size);
+}
+
+
 //-------------- Image --------------// 
 ImageHandle VulkanDevice::CreateImage(const ImageSpecs& RHISpecs)
 {

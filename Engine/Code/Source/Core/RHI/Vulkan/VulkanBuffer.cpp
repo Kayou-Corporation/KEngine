@@ -15,6 +15,7 @@ vk::BufferCreateInfo VulkanBuffer::GetCreateInfo(const BufferSpecs& specs)
 	m_pipelineStage = TranslateToVulkan(specs.pipelineStage) | TranslateToVulkan(specs.additionalStages);
 	m_isPersistentMapped = specs.isPersistentMapped;
 
+	//vmaFlushAllocation()
 	if (specs.primaryUsage == BufferUsage::Storage)
 		m_isReadOnly = true;
 	else

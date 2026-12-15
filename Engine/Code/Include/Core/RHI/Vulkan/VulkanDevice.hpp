@@ -88,6 +88,7 @@ public:
     //-------------- Buffer --------------// 
     virtual BufferHandle CreateBuffer(const BufferSpecs& specs) override;
     virtual void DestroyBuffer(BufferHandle buffer) override;
+    virtual void FlushBufferMemory(BufferHandle buffer, uint32_t offset, uint32_t size) override;
 
 
     //-------------- Image --------------// 

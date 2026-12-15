@@ -10,53 +10,81 @@
 
 BEGIN_NAMESPACE_CORERUNTIME
 
+
+// --------------- BEGIN TAGS --------------- //
+
+// A tag to represent a resource :
 struct ResourceTag{};
 using ResourceID = Core::KHandle<ResourceTag>;
 
+// A tag to represent a shader resource (either 1 DescriptorSet or 1 PushConstant)
+struct ShaderCacheTag{};
+using ShaderCacheID = Core::KHandle<ShaderCacheTag>;
+
+// A tag to represent a scene resource (either a buffer, an image or raw data(void*))
+struct SceneCaheTag{};
+using SceneCacheID = Core::KHandle<SceneCaheTag>;
+
+// --------------- END TAGS --------------- //
+
+// Represent the resource frequency of use and update
 enum class ResourceScope
 {
-    Context  = 0, // Context (rendering context boundless resources (textures, positions, samplers)
+    Context  = 0, // Context (rendering context resources (boundless textures, boundless samplers, SSBO positions)
     World    = 1, // World (Camera, lights, etc...)
     Group    = 2, // Group (Common data for a certain pipeline)
     Object   = 3  // per object (push constants, dynamic UBOs, etc...)
 };
 
-// ------------ Shader reource --------------- //
+// --------------- BEGIN SHADER RESOURCE --------------- //
+
+// Represent the type of resource
 enum class ShaderResourceType
 {
     DescriptorSet,
     PushConstant
 };
 
-struct DescriptorSetSubResource
-{
-    std::string                    subResourceName;
-    uint32_t                       subResourceBindingID;
-    Core::DescriptorType           bindingType;
-    uint32_t                       bindingCount;
-};
+//struct DescriptorSetSubResource
+//{
+//    std::string                    subResourceName;
+//    uint32_t                       subResourceBindingID;
+//    Core::DescriptorType           bindingType;
+//    uint32_t                       bindingCount;
+//};
+//
+//struct PushConstantSubResource
+//{
+//    std::string                    subResourceName;
+//    Core::ShaderDataType           dataType;
+//    uint32_t                       dataOffset;
+//    uint32_t                       dataSize;
+//};
 
-struct PushConstantSubResource
-{
-    std::string                    subResourceName;
-    Core::ShaderDataType           dataType;
-    uint32_t                       dataOffset;
-    uint32_t                       dataSize;
-};
-
-// Represent 1 descriptor set
 struct ShaderResourceReference
 {
-    ResourceID                             ownerID;
+    ResourceID                               ownerID;
+    std::string                              ownerName;
 
-    ShaderResourceType                     resourceType;
+    ShaderCacheID                            resourceID;
+    std::string                              resourceName;
 
+    ShaderResourceType                      resourceType;
+    ResourceScope                           resourceScope;
+
+
+    // My reimplement this ? not sure
     // Can only use one at a time
-    std::vector<DescriptorSetSubResource>  descriptorSetSubResources;
-    std::vector<PushConstantSubResource>   pushConstantSubResources;
+    //std::vector<DescriptorSetSubResource>  descriptorSetSubResources;
+    //std::vector<PushConstantSubResource>   pushConstantSubResources;
 };
 
-// ------------ Scene resource --------------- //
+
+// --------------- END SHADER RESOURCE --------------- //
+
+
+// --------------- BEGIN SCENE RESOURCE REFERENCE --------------- //
+
 enum class SceneResourceType
 {
     Buffer,
@@ -65,37 +93,37 @@ enum class SceneResourceType
     RawData
 };
 
-struct SceneSubResource
-{
-    std::string             resourceName;
-    SceneResourceType       resourceType;
-};
-
 struct SceneResourceReference
 {
-    ResourceID                             ownerID;
+    ResourceID                               ownerID;
+    std::string                              ownerName;
 
-    std::vector<SceneSubResource>        subResources;
+    SceneCacheID                             resourceID;
+    std::string                              resourceName;
+    SceneResourceType                        resourceType;
+
 };
 
+// --------------- END SCENE RESOURCE REFERENCE --------------- //
 
-// ------------ Resource --------------- //
-// Might be useless, just create sceneResourceCache from the shader cache, it hold all the informations needed.
+
+// --------------- BEGIN RESOURCE REFERENCE --------------- //
+
 struct ResourceReference
 {
-    // Owner scene object
-    std::string                        ownerName;
-    EntityID                           ownerId;
+    EntityID                            ownerId;   // Which Entity identified by ID it belong to
+    std::string                         ownerName; // Which Entity identified by name it belong to
 
     // Resource
-    std::string                       resourceName;
-    ResourceID                        resourceID;
+    ResourceID                          resourceID;   // Unique ID of the resource
+    std::string                         resourceName; // Resource name
+    ResourceScope                       resourceScope; // Resource scope
 
-    ResourceScope                     resourceScope;
-
-    ShaderResourceReference           shaderResourceReference;
-    SceneResourceReference            sceneResourceReference;
+    ShaderResourceReference             shaderResourceReference;
+    std::vector<SceneResourceReference> sceneResourceReferences;
 };
+
+// --------------- END RESOURCE REFERENCE --------------- //
 
 
 END_NAMESPACE_CORERUNTIME

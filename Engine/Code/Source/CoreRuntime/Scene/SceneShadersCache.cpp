@@ -28,185 +28,136 @@ SceneShadersCache::SceneShadersCache()
             { Core::DescriptorType::Sampler,               64 },
         };
     m_globalPool = device->CreateDescriptorPool(poolSpecs);
-    m_cache.reserve(64);
+
+    m_errorCache.ID = ShaderCacheID::Invalid;
 }
 
-//void SceneShadersCache::CreateResourceCache(const ShaderResourceReference &resource, const std::string &shaderName)
-//{
-//    if (!m_dataTable)
-//    {
-//        spdlog::error("SceneShadersCache::CreateResourceCache : Invalid ShadersDataTable pointer, cannot create resource cache for resource");
-//        return;
-//    }
-//
-//    const Renderer3D::ShaderBindingData& shaderData = m_dataTable->GetShaderBindingData(shaderName);
-//
-//    if (resource.resourceType == ShaderResourceType::DescriptorSet)
-//    {
-//        const std::vector<DescriptorSetSubResource>& resourceSubResources = resource.descriptorSetSubResources;
-//
-//        bool foundMatch = false;
-//        Core::DescriptorSetLayoutHandle match;
-//
-//        for (const Core::DescriptorSetLayoutHandle& layout : shaderData.descriptorSetLayouts)
-//        {
-//            const std::vector<Core::Binding>& layoutBidings = layout->GetShaderBindings();
-//
-//            if (layoutBidings.size() != resourceSubResources.size())
-//            {
-//                continue;
-//            }
-//
-//            bool matchBinding = false;
-//            for (uint32_t i = 0; i < resourceSubResources.size(); ++i)
-//            {
-//                matchBinding = MatchDescriptorSetSubResourceWithBinding(layoutBidings[i], resourceSubResources[i]);
-//            }
-//
-//            if (matchBinding)
-//            {
-//                foundMatch = true;
-//                match = layout;
-//                break;
-//            }
-//        }
-//
-//        if (foundMatch)
-//        {
-//            if (match != nullptr)
-//            {
-//                Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
-//
-//                // Actual cache creation
-//                ShaderCache cache;
-//                cache.ID = resource.ownerID;
-//                cache.type = resource.resourceType;
-//                cache.shaderSource = shaderName;
-//
-//                Core::DescriptorSetHandle descriptor;
-//                if (match->GetHasBoundless())
-//                {
-//                    // Handle boundless descriptor sets
-//                    Core::DescriptorPoolSpecs poolSpecs;
-//                    poolSpecs.maxDescriptorSetsCount = 1;
-//                    poolSpecs.descriptors = match->GetShaderBindingsRange();
-//                    poolSpecs.poolForArray = true;
-//
-//                    Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
-//                    m_specialResourcesPool[resource.ownerID] = pool;
-//
-//                    descriptor = device->CreateDescriptorSet(match, pool);
-//                }
-//                else
-//                {
-//                    // Handle regular descriptor sets
-//                    descriptor = device->CreateDescriptorSet(match, m_globalPool);
-//                }
-//                cache.descriptorSets = descriptor;
-//
-//                m_cache.push_back(cache);
-//                m_cacheMap[resource.ownerID] = m_cache.size() - 1;
-//            }
-//        }
-//    }
-//    else // PushConstant
-//    {
-//        if (shaderData.emptyConstants)
-//        {
-//            spdlog::error("SceneShadersCache::CreateResourceCache : Shader {} has no push constant layout", shaderName);
-//            return;
-//        }
-//
-//        const std::vector<PushConstantSubResource>& resourceSubResources = resource.pushConstantSubResources;
-//
-//        bool foundMatch = false;
-//        Core::PushConstantLayoutHandle match;
-//        for (const Core::PushConstantLayoutHandle& layout : shaderData.pushConstantLayouts)
-//        {
-//            const std::vector<Core::PushConstantBinding>& layoutBindings = layout->GetBindings();
-//
-//            if (layoutBindings.size() != resourceSubResources.size())
-//            {
-//                continue;
-//            }
-//
-//            bool matchBinding = false;
-//            for (uint32_t i = 0; i < resourceSubResources.size(); ++i)
-//            {
-//                matchBinding = MatchPushConstantSubResourceWithBinding(layoutBindings[i], resourceSubResources[i]);
-//            }
-//
-//            if (matchBinding)
-//            {
-//                foundMatch = true;
-//                match = layout;
-//                break;
-//            }
-//        }
-//
-//        if (foundMatch)
-//        {
-//            if (match != nullptr)
-//            {
-//                Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
-//
-//                // Actual cache creation
-//                ShaderCache cache;
-//                cache.ID = resource.ownerID;
-//                cache.type = resource.resourceType;
-//                cache.shaderSource = shaderName;
-//
-//                Core::PushConstantHandle pushConstant = device->CreatePushConstant(match);
-//                cache.pushConstants = pushConstant;
-//                m_cache.push_back(cache);
-//                m_cacheMap[resource.ownerID] = m_cache.size() - 1;
-//            }
-//        }
-//    }
-//}
-//
-//void SceneShadersCache::DestroyResourceCache(ResourceID id)
-//{
-//    uint32_t cacheIndex = m_cacheMap[id];
-//
-//    ShaderCache& cache = m_cache[cacheIndex];
-//
-//    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
-//    if (cache.type == ShaderResourceType::DescriptorSet)
-//    {
-//        if (m_specialResourcesPool.find(id) != m_specialResourcesPool.end())
-//        {
-//            device->DestroyDescriptorSet(cache.descriptorSets, m_specialResourcesPool[id]);
-//            device->DestroyDescriptorPool(m_specialResourcesPool[id]);
-//            m_specialResourcesPool.erase(id);
-//        }
-//        else
-//        {
-//            device->DestroyDescriptorSet(cache.descriptorSets, m_globalPool);
-//        }
-//    }
-//    else // PushConstant
-//    {
-//        device->DestroyPushConstant(cache.pushConstants);
-//    }
-//
-//    m_cache.erase(m_cache.begin() + cacheIndex);
-//    m_cacheMap.erase(id);
-//}
-
-bool SceneShadersCache::MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource &resource)
+std::vector<ShaderResourceReference> SceneShadersCache::CreateOwnerlessResourcesCache(std::vector<std::string> shadersName, std::vector<ResourceScope> excludeResourceScope)
 {
-    if (resource.subResourceBindingID != binding.index)
+    // List of resources (DescriptorSet or PushConstant of this shader)
+    std::vector<ShaderResourceReference> shadersResources;
+
+    for (const std::string& shaderName : shadersName)
     {
-        return false;
+        // List of resources of this specific shader
+        std::vector<ShaderResourceReference> shaderLocalResources;
+
+        // Shader data extract from ShaderDataTable
+        const Renderer3D::ShaderBindingData& shaderData = m_dataTable->GetShaderBindingData(shaderName);
+
+        for (const Core::DescriptorSetLayoutHandle& layout : shaderData.descriptorSetLayouts)
+        {
+            // If the DescriptorSetLayout scope is in the list of excluded scopes, skip it
+            if (!IsDescriptorSetLayoutFitting(layout, excludeResourceScope))
+            {
+                continue;
+            }
+
+            // Create new cache :
+            ShaderCacheID cacheID = CreateDescriptorSetCache(layout, shaderName);
+
+            // Create Cache reference :
+            ShaderResourceReference resource;
+            resource.ownerID = ResourceID::Invalid;
+            resource.ownerName = "Ownerless";
+            resource.resourceID = cacheID;
+            resource.resourceName = layout->GetName();
+            resource.resourceType = ShaderResourceType::DescriptorSet;
+            resource.resourceScope = GetDescriptorSetLayoutScope(layout);
+
+            shadersResources.push_back(resource);
+        }
+
+        for (const Core::PushConstantLayoutHandle& layout : shaderData.pushConstantLayouts)
+        {
+            // If PushConstantLayout scope is in the excludeResourceScope, skip it
+            if (!IsPushConstantLayoutFitting(layout, excludeResourceScope))
+            {
+                continue;
+            }
+
+            // Create new cache :
+            ShaderCacheID cacheID = CreatePushConstantCache(layout, shaderName);
+
+            // Create Cache reference :
+            ShaderResourceReference resource;
+            resource.ownerID = ResourceID::Invalid;
+            resource.ownerName = "Ownerless";
+            resource.resourceID = cacheID;
+            resource.resourceName = layout->GetName();
+            resource.resourceType = ShaderResourceType::PushConstant;
+            resource.resourceScope = GetPushConstantLayoutScope(layout);
+
+            shadersResources.push_back(resource);
+        }
     }
 
-    if (resource.bindingType != binding.type)
+    return shadersResources;
+}
+
+ResourceScope SceneShadersCache::GetDescriptorSetLayoutScope(const Core::DescriptorSetLayoutHandle& layout)
+{
+    if (layout != nullptr)
     {
-        return false;
+        switch (layout->GetScope())
+        {
+            case 0:
+                return ResourceScope::Context;
+                break;
+            case 1:
+                return ResourceScope::World;
+                break;
+            case 2:
+                return ResourceScope::Group;
+                break;
+            case 3:
+                return ResourceScope::Object;
+                break;
+
+            default:
+                spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
+                return ResourceScope::Context;
+        }
     }
 
-    if (resource.bindingCount != binding.count)
+    spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout pointer, cannot get scope");
+    return ResourceScope::Context;
+}
+
+ResourceScope SceneShadersCache::GetPushConstantLayoutScope(const Core::PushConstantLayoutHandle& layout)
+{
+    if (layout != nullptr)
+    {
+        switch (layout->GetScope())
+        {
+            case 0:
+                return ResourceScope::Context;
+                break;
+            case 1:
+                return ResourceScope::World;
+                break;
+            case 2:
+                return ResourceScope::Group;
+                break;
+            case 3:
+                return ResourceScope::Object;
+                break;
+
+            default:
+                spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
+                return ResourceScope::Context;
+        }
+    }
+
+    spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout pointer, cannot get scope");
+    return ResourceScope::Context;
+}
+
+bool SceneShadersCache::IsDescriptorSetLayoutFitting(const Core::DescriptorSetLayoutHandle& layout, const std::vector<ResourceScope>& excludeResourceScope)
+{
+    ResourceScope layoutScope = GetDescriptorSetLayoutScope(layout);
+
+    if (std::find(excludeResourceScope.begin(), excludeResourceScope.end(), layoutScope) != excludeResourceScope.end())
     {
         return false;
     }
@@ -214,24 +165,94 @@ bool SceneShadersCache::MatchDescriptorSetSubResourceWithBinding(Core::Binding b
     return true;
 }
 
-bool SceneShadersCache::MatchPushConstantSubResourceWithBinding(Core::PushConstantBinding binding, const PushConstantSubResource &resource)
+bool SceneShadersCache::IsPushConstantLayoutFitting(const Core::PushConstantLayoutHandle &layout, const std::vector<ResourceScope>& excludeResourceScope)
 {
-    if (resource.dataType != binding.type)
-    {
-        return false;
-    }
+    ResourceScope layoutScope = GetPushConstantLayoutScope(layout);
 
-    if (resource.dataOffset != binding.offset)
-    {
-        return false;
-    }
-
-    if (resource.dataSize != binding.size)
+    if (std::find(excludeResourceScope.begin(), excludeResourceScope.end(), layoutScope) != excludeResourceScope.end())
     {
         return false;
     }
 
     return true;
+}
+
+ShaderCacheID SceneShadersCache::CreateDescriptorSetCache(const Core::DescriptorSetLayoutHandle& layout, const std::string& shaderName)
+{
+    if (layout == nullptr)
+    {
+        spdlog::error("SceneShadersCache::CreateDescriptorSet : Invalid layout pointer, cannot create descriptor set");
+        return ShaderCacheID::Invalid;
+    }
+
+    // New cache infos :
+    ShaderCacheID cacheID = m_resourceIdAllocator.Allocate();
+    std::string cacheName = layout->GetName();
+    ShaderResourceType cacheType = ShaderResourceType::DescriptorSet;
+
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+
+    // Create the actual descriptorSet :
+    Core::DescriptorSetHandle descriptorSet;
+    if (layout->GetHasBoundless())
+    {
+        Core::DescriptorPoolSpecs poolSpecs;
+        poolSpecs.maxDescriptorSetsCount = 1;
+        poolSpecs.descriptors = layout->GetShaderBindingsRange();
+        poolSpecs.poolForArray = true;
+
+        Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);
+        m_specialResourcesPoolMap[cacheID] = pool;
+
+        descriptorSet = device->CreateDescriptorSet(layout, pool);
+
+    }
+    else
+    {
+        descriptorSet = device->CreateDescriptorSet(layout, m_globalPool);
+    }
+
+    // Create the ShaderCache :
+    ShaderCache newCache;
+    newCache.ID = cacheID;
+    newCache.type = cacheType;
+    newCache.shaderSource = shaderName;
+    newCache.useSpecialPool = layout->GetHasBoundless();
+    newCache.descriptorSets = descriptorSet;
+
+    m_cacheMap[cacheID] = newCache;
+
+    return cacheID;
+}
+
+ShaderCacheID SceneShadersCache::CreatePushConstantCache(const Core::PushConstantLayoutHandle& layout, const std::string& shaderName)
+{
+    if (layout == nullptr)
+    {
+        spdlog::error("SceneShadersCache::CreatePushConstant : Invalid layout pointer, cannot create push constant");
+        return ShaderCacheID::Invalid;
+    }
+
+    // New cache infos :
+    ShaderCacheID cacheID = m_resourceIdAllocator.Allocate();
+    std::string cacheName = layout->GetName();
+    ShaderResourceType cacheType = ShaderResourceType::PushConstant;
+
+    // Create the actual pushConstant :
+    Core::DeviceHandle device = Core::KEngine::Get().GetDevice();
+    Core::PushConstantHandle pushConstant = device->CreatePushConstant(layout);
+
+    // Create the ShaderCache :
+    ShaderCache newCache;
+    newCache.ID = cacheID;
+    newCache.type = cacheType;
+    newCache.shaderSource = shaderName;
+    newCache.useSpecialPool = false;
+    newCache.pushConstants = pushConstant;
+
+    m_cacheMap[cacheID] = newCache;
+
+    return cacheID;
 }
 
 END_NAMESPACE_CORERUNTIME

@@ -19,6 +19,15 @@ struct PassAttribute
 static const int NO_PASS = 0;
 static const int COLOR_OPAQUE = 1;
 
+[__AttributeUsage(_AttributeTargets.Var)]
+struct BufferAccess
+{
+    int usage; // 0 = Context, 1 = World, 2 = Group, 3 = Object
+};
+
+static const int GpuOnly = 0; // classic SSBO, some buffer etc...
+static const int CpuGpu = 2; // Uniform buffer frequently update etc...
+
 struct Camera
 {
     float4x4 cameraVP;

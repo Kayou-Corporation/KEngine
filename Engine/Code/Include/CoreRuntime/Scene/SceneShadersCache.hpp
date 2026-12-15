@@ -29,9 +29,10 @@ struct ShaderCache
     ~ShaderCache() = default;
 
     /// Description of the cache
-    ResourceID ID;
+    ShaderCacheID ID;
     ShaderResourceType type;
     std::string shaderSource;
+    bool useSpecialPool;
 
     /// Resources associated with the cache
     Core::DescriptorSetHandle descriptorSets;
@@ -60,36 +61,47 @@ public:
         m_dataTable = nullptr;
     }
 
-    // std::vector<ShaderResourceReference> CreateResourceCache(EntityID ownwerID, std::string ownerName, std::vector<std::string> shadersName);
-    //
-    //
-     //void CreateResourceCache(const ShaderResourceReference& resource, const std::string& shaderName);
-    //void DestroyResourceCache(ResourceID id);
+    //std::vector<ShaderResourceReference> CreateResourcesCache(ResourceID ownwerID, std::string ownerName, std::vector<std::string> shadersName, std::vector<ResourceScope> excludeResourceScope);
+    std::vector<ShaderResourceReference> CreateOwnerlessResourcesCache(std::vector<std::string> shadersName, std::vector<ResourceScope> excludeResourceScope);
 
-    //ShaderCache GetResourceCache(ResourceID id)
-    //{
-    //    if (m_cacheMap.find(id) == m_cacheMap.end())
-    //    {
-    //        spdlog::error("SceneShadersCache::GetResourceCache : Invalid resource ID, no cache found for this resource");
-    //        return ShaderCache();
-    //    }
-//
-    //    uint32_t cacheIndex = m_cacheMap[id];
-    //    return m_cache[cacheIndex];
-    //}
+    ShaderCache& GetShaderCache(const ShaderCacheID& cacheID)
+    {
+        auto it = m_cacheMap.find(cacheID);
+        if (it != m_cacheMap.end())
+        {
+            return it->second;
+        }
+        else
+        {
+            spdlog::error("SceneShadersCache::GetShaderCache : Could not find shader cache with");
+            return m_errorCache;
+        }
+    }
 
 private:
-    bool MatchDescriptorSetSubResourceWithBinding(Core::Binding binding, const DescriptorSetSubResource& resource);
-    bool MatchPushConstantSubResourceWithBinding(Core::PushConstantBinding binding, const PushConstantSubResource& resource);
+    // Get the scope
+    ResourceScope GetDescriptorSetLayoutScope(const Core::DescriptorSetLayoutHandle& layout);
+    ResourceScope GetPushConstantLayoutScope(const Core::PushConstantLayoutHandle& layout);
+
+    // Ensure the descriptor can be use
+    bool IsDescriptorSetLayoutFitting(const Core::DescriptorSetLayoutHandle& layout, const std::vector<ResourceScope>& excludeResourceScope);
+    bool IsPushConstantLayoutFitting(const Core::PushConstantLayoutHandle& layout, const std::vector<ResourceScope>& excludeResourceScope);
+
+    // Create the cache
+    ShaderCacheID CreateDescriptorSetCache(const Core::DescriptorSetLayoutHandle& layout, const std::string& shaderName);
+    ShaderCacheID CreatePushConstantCache(const Core::PushConstantLayoutHandle& layout, const std::string& shaderName);
 
     Renderer3D::ShadersDataTable* m_dataTable;
 
-    std::vector<ShaderCache> m_cache;
-    std::unordered_map<ResourceID, uint32_t> m_cacheMap;
+    std::unordered_map<ShaderCacheID, ShaderCache> m_cacheMap;
 
     // Pool managment :
     Core::DescriptorPoolHandle m_globalPool;
-    std::unordered_map<ResourceID, Core::DescriptorPoolHandle> m_specialResourcesPool;
+    std::unordered_map<ShaderCacheID, Core::DescriptorPoolHandle> m_specialResourcesPoolMap;
+
+    // ID Managment :
+    Core::IDAllocator<ShaderCacheID> m_resourceIdAllocator;
+    ShaderCache m_errorCache;
 };
 
 END_NAMESPACE_CORERUNTIME

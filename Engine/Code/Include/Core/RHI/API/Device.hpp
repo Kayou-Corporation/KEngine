@@ -61,6 +61,7 @@ public:
 	//-------------- Buffer --------------// 
 	KAPI virtual BufferHandle CreateBuffer(const BufferSpecs& specs) = 0;
 	KAPI virtual void DestroyBuffer(BufferHandle buffer) = 0;
+	KAPI virtual void FlushBufferMemory(BufferHandle buffer, uint32_t offset, uint32_t size) = 0;
 
 
 	// -------------- Image -------------- // 
