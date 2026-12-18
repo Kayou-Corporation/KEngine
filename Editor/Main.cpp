@@ -28,11 +28,6 @@
 #include "BuildMode.hpp"
 #include "EditorTest.hpp"
 
-// Disable the console in Windows releases
-#if defined(KWINDOWS) && !defined(KDEBUG)
-#pragma comment(linker, "/SUBSYSTEM:windows /ENTRY:mainCRTStartup")
-#endif
-
 USING_KAYOU
 
 DISABLE_WARNINGS

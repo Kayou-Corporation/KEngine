@@ -55,10 +55,9 @@ void ShaderCompiler::Initialize(const std::string& mainShadersDir, const std::st
     for (const std::string& path : mainPaths)
         searchPaths.push_back(path.c_str());
 
-    std::vector<std::string> customPaths;
     if (!customShadersDir.empty())
     {
-        customPaths = recursiveSearch ? ListDirRecursive(customShadersDir) : ListDir(customShadersDir);
+        const std::vector<std::string> customPaths = recursiveSearch ? ListDirRecursive(customShadersDir) : ListDir(customShadersDir);
         for (const std::string& path : customPaths)
             searchPaths.push_back(path.c_str());
     }
