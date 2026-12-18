@@ -41,16 +41,16 @@ struct KEngineSpecs
 class KEngine
 {
 public:
-    explicit KEngine(const KEngineSpecs& specs);
-    ~KEngine();
+    KAPI explicit KEngine(const KEngineSpecs& specs);
+    KAPI ~KEngine();
 
     // TO BE USED ONLY 1 TIME
-    static void Init(const KEngineSpecs& specs);
-    static void Clean();
-    static void Shutdown();
-    static void Update();
+    KAPI static void Init(const KEngineSpecs& specs);
+    KAPI static void Clean();
+    KAPI static void Shutdown();
+    KAPI static void Update();
 
-    static KEngine& Get();
+    KAPI static KEngine& Get();
 
     void CreateAsset(const std::string& assetPath, const std::string& assetName, const AssetManager::AssetType type = AssetManager::AssetType::DefaultGuess)
     {
@@ -90,11 +90,11 @@ public:
     }
 
 public:
-    KEngine() = delete;
-    KEngine(KEngine const&) = delete;
-    KEngine& operator=(KEngine const&) = delete;
-    KEngine(KEngine&&) = delete;
-    KEngine& operator=(KEngine&&) = delete;
+    KAPI KEngine() = delete;
+    KAPI KEngine(KEngine const&) = delete;
+    KAPI KEngine& operator=(KEngine const&) = delete;
+    KAPI KEngine(KEngine&&) = delete;
+    KAPI KEngine& operator=(KEngine&&) = delete;
 
 protected:
     // Window :
