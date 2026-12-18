@@ -18,7 +18,7 @@ add_subdirectory(SDL)
 # ----------- SPDLog ----------- #
 # SPDLog static build with no examples, tests & benchmarks
 set(SPDLOG_FMT_EXTERNAL OFF CACHE BOOL "Do not use external fmt library")
-set(SPDLOG_BUILD_SHARED OFF CACHE BOOL "Build SPDLog as static library")
+set(SPDLOG_BUILD_SHARED ON CACHE BOOL "Build SPDLog as static library" FORCE)
 set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "Do not build examples")
 set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "Do not build tests")
 set(SPDLOG_BUILD_BENCH OFF CACHE BOOL "Do not build benchmarks")

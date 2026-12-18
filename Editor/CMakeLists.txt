@@ -13,6 +13,9 @@ set(KE_TARGET_NAME KEditor)
 #---------------------------------------#
 if(WIN32)
     add_executable(${KE_TARGET_NAME} ${K_EDITOR_SOURCES} "Assets/Icons/kayou.rc")
+    target_link_options(KEditor PRIVATE
+            $<$<AND:$<NOT:$<CONFIG:Debug>>,$<CXX_COMPILER_ID:GNU,Clang>>:-mwindows>
+            $<$<AND:$<NOT:$<CONFIG:Debug>>,$<CXX_COMPILER_ID:MSVC>>:/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup>)
 else()
     add_executable(${KE_TARGET_NAME} ${K_EDITOR_SOURCES})
 endif()
