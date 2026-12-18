@@ -24,7 +24,7 @@ std::string HashFile(const std::string& content, const std::string& entry)
     return std::to_string(hash);
 }
 
-void ShaderCompiler::Initialize()
+void ShaderCompiler::Initialize(const std::string& mainShadersDir, const std::string& customShadersDir, bool recursiveSearch)
 {
     createGlobalSession(m_globalSession.writeRef());
 
@@ -50,11 +50,26 @@ void ShaderCompiler::Initialize()
     options[0].value.kind = slang::CompilerOptionValueKind::Int;
     options[0].value.intValue0 = 1;
 
+    std::vector<const char*> searchPaths;
+    const std::vector<std::string> mainPaths = recursiveSearch ? ListDirRecursive(mainShadersDir) : ListDir(mainShadersDir);
+    for (const std::string& path : mainPaths)
+        searchPaths.push_back(path.c_str());
+
+    std::vector<std::string> customPaths;
+    if (!customShadersDir.empty())
+    {
+        customPaths = recursiveSearch ? ListDirRecursive(customShadersDir) : ListDir(customShadersDir);
+        for (const std::string& path : customPaths)
+            searchPaths.push_back(path.c_str());
+    }
+
     slang::SessionDesc desc = {};
     desc.targets = targets;
     desc.targetCount = nbTargets;
     desc.compilerOptionEntries = options;
     desc.compilerOptionEntryCount = 1;
+    desc.searchPathCount = static_cast<SlangInt>(searchPaths.size());
+    desc.searchPaths = searchPaths.data();
 
     m_globalSession->createSession(desc, m_session.writeRef());
 }

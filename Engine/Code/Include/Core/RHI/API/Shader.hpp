@@ -156,7 +156,7 @@ std::string HashFile(const std::string& content, const std::string& entry);
 class ShaderCompiler
 {
 public:
-    void Initialize();
+    void Initialize(const std::string& mainShadersDir, const std::string& customShadersDir = "", bool recursiveSearch = false);
 
     ShaderData Load(const std::string& file, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout, RendererAPI rendererAPI) const;
 

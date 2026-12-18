@@ -1,8 +1,8 @@
 // globalLayoutCompiler.slang
 // The only purpose of this shader is to be compiled to reflect the global layout, not to be used for rendering
 
-import "Definitions/globalLayoutDefinition";
-import "Definitions/ShaderDefinition";
+import globalLayoutDefinition;
+import ShaderDefinition;
 
 struct VSInput
 {

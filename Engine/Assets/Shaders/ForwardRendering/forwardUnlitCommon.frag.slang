@@ -1,5 +1,5 @@
-﻿import "../Definitions/globalLayoutDefinition";
-import "../Definitions/ShaderDefinition";
+﻿import globalLayoutDefinition;
+import ShaderDefinition;
 
 struct FSInput
 {

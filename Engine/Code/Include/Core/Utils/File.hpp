@@ -4,6 +4,9 @@
 
 #include <fstream>
 #include <type_traits>
+#include <filesystem>
+#include <string>
+#include <vector>
 
 BEGIN_NAMESPACE_CORE
 
@@ -29,6 +32,28 @@ inline bool IsFileOpenOrValid(T& file)
     static_assert((std::is_base_of<std::ifstream, T>::value || std::is_base_of<std::ofstream, T>::value || std::is_base_of<std::fstream, T>::value), "File object is not of right type. Right types are: std::ifstream, std::ofstream and std::fstream");
 
     return file.is_open() && file.good();
+}
+
+inline std::vector<std::string> ListDir(std::string mainPath)
+{
+    std::vector<std::string> paths;
+    for (const auto& entry : std::filesystem::directory_iterator(mainPath))
+    {
+        if (entry.is_directory())
+            paths.push_back(entry.path().string());
+    }
+    return paths;
+}
+
+inline std::vector<std::string> ListDirRecursive(std::string mainPath)
+{
+    std::vector<std::string> paths;
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(mainPath))
+    {
+        if (entry.is_directory())
+            paths.push_back(entry.path().string());
+    }
+    return paths;
 }
 
 namespace InternalXXH32

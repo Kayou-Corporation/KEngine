@@ -14,6 +14,8 @@
 #define BEGIN_NAMESPACE_CORE BEGIN_NAMESPACE_KAYOU namespace CORE_NAMESPACE {
 #define END_NAMESPACE_CORE } /* namespace CORE_NAMESPACE */ END_NAMESPACE_KAYOU
 
+#define MAIN_SHADERS_DIRECTORY "Engine/Assets/Shaders/"
+#define CUSTOM_SHADERS_DIRECTORY ""
 
 #if defined(KCOMPILER_CLANG)
 #define DO_PRAGMA(x) _Pragma(#x)

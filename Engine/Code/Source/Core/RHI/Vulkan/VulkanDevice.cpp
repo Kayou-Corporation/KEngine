@@ -40,7 +40,7 @@ BEGIN_NAMESPACE_CORE
 
 VulkanDevice::VulkanDevice()
 {
-	m_shaderCompiler.Initialize();
+	m_shaderCompiler.Initialize(MAIN_SHADERS_DIRECTORY, CUSTOM_SHADERS_DIRECTORY, true);
 	m_queueFamily = QueueFamily();
 	m_memoryAllocator = nullptr;
 }

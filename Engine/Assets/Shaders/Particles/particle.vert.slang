@@ -1,6 +1,6 @@
 ﻿// particle.vert.slang
 
-import "globalLayoutDefinition";
+import globalLayoutDefinition;
 
 struct VSInput
 {
