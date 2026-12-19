@@ -17,6 +17,8 @@ struct BufferSpecs;
 class CommandList;
 class ComputePipeline;
 struct ComputePipelineSpecs;
+class DescriptorPool;
+struct DescriptorPoolSpecs;
 class DescriptorSet;
 class DescriptorSetLayout;
 class Device;
@@ -29,6 +31,7 @@ struct ImageSpecs;
 class Instance;
 class Pipeline;
 class PipelineLayout;
+class PushConstant;
 class PushConstantLayout;
 struct RenderingInfo;
 class RenderPass;
@@ -43,10 +46,6 @@ struct SurfaceSpecs;
 class Swapchain;
 struct SwapchainImageSpecs;
 struct SwapchainSpecs;
-class DescriptorPool;
-struct DescriptorPoolSpecs;
-class DescriptorSet;
-class PushConstant;
 
 // ---------- HANDLE TYPEDEFS ----------
 typedef Core::KSharedPtr<Buffer> BufferHandle;

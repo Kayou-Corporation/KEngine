@@ -382,6 +382,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 Binding binding{};
                 binding.index = bindingIndex;
                 binding.type = TranslateToRHI(bindingType, bindingShape);
+                GetMemoryAccess(subField, binding.usage, binding.access);
                 binding.count = descriptorCount;
                 binding.stage = isGlobalLayout ? ShaderStage::All : stage;
                 binding.name = bindingName;
@@ -569,6 +570,48 @@ uint32_t ShaderCompiler::GetScope(slang::VariableLayoutReflection *field) const
     return -1;
 }
 
+void ShaderCompiler::GetMemoryAccess(slang::VariableLayoutReflection* field, uint32_t& usageValue, uint32_t& accessValue) const
+{
+    if (!field)
+    {
+        usageValue = -1;
+        accessValue = -1;
+        return;
+    }
+
+    slang::VariableReflection* varReflection = field->getVariable();
+    if (!varReflection)
+    {
+        usageValue = -1;
+        accessValue = -1;
+        return;
+    }
+
+    slang::Attribute* accessAttr = varReflection->findAttributeByName(m_globalSession.get(), "BufferMemoryAccess");
+
+    if (!accessAttr)
+    {
+        usageValue = -1;
+        accessValue = -1;
+        return;
+    }
+
+    if (accessAttr && accessAttr->getArgumentCount() > 0)
+    {
+        int usage, access;
+        if (SLANG_SUCCEEDED(accessAttr->getArgumentValueInt(0, &usage)) &&
+            SLANG_SUCCEEDED(accessAttr->getArgumentValueInt(1, &access)))
+        {
+            usageValue = static_cast<uint32_t>(usage);
+            accessValue = static_cast<uint32_t>(access);
+            return;
+        }
+    }
+
+    usageValue = -1;
+    accessValue = -1;
+}
+
 uint32_t ShaderCompiler::GetPass(slang::ProgramLayout *layout) const
 {
     if (!layout)
@@ -620,38 +663,54 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
     size_t spirvSize = bin.spirv.size();
     size_t dxilSize = bin.dxil.size();
 
-    for (Descriptor desc : bin.descriptors)
+    for (const Descriptor& desc : bin.descriptors)
     {
         totalSize += sizeof(desc.index);
+        totalSize += sizeof(size_t);
         totalSize += desc.name.size();
-        for (Binding binding : desc.bindings)
+        totalSize += sizeof(desc.scope);
+        for (const Binding& binding : desc.bindings)
         {
             totalSize += sizeof(binding.index);
             totalSize += sizeof(binding.type);
+            totalSize += sizeof(binding.usage);
+            totalSize += sizeof(binding.access);
             totalSize += sizeof(binding.stage);
             totalSize += sizeof(binding.count);
+            totalSize += sizeof(size_t);
             totalSize += binding.name.size();
         }
     }
 
-    for (PushConstantDescription pc : bin.pushConstants)
+    for (const PushConstantDescription& pc : bin.pushConstants)
     {
+        totalSize += sizeof(size_t);
         totalSize += pc.name.size();
         totalSize += pc.size;
         totalSize += sizeof(pc.offset);
+        totalSize += sizeof(pc.scope);
         totalSize += sizeof(pc.stage);
+        for (const PushConstantBinding& pcb : pc.bindings)
+        {
+            totalSize += sizeof(size_t);
+            totalSize += pcb.name.size();
+            totalSize += sizeof(pcb.offset);
+            totalSize += sizeof(pcb.size);
+            totalSize += sizeof(pcb.type);
+        }
     }
 
-    for (VertexAttributeLayout va : bin.vertexAttributes)
+    for (const VertexAttributeLayout& va : bin.vertexAttributes)
     {
         totalSize += sizeof(va.location);
         totalSize += sizeof(va.binding);
         totalSize += sizeof(va.offset);
         totalSize += sizeof(va.format);
+        totalSize += sizeof(size_t);
         totalSize += va.name.size();
     }
 
-    for (VertexBindingLayout vb : bin.vertexBindings)
+    for (const VertexBindingLayout& vb : bin.vertexBindings)
     {
         totalSize += sizeof(vb.binding);
         totalSize += sizeof(vb.stride);
@@ -688,9 +747,11 @@ void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<Desc
 		for (const Binding& binding : descriptor.bindings)
 		{
 			Core::Write(out, binding.index);
+			Core::Write(out, binding.type);
+		    Core::Write(out, binding.usage);
+		    Core::Write(out, binding.access);
 			Core::Write(out, binding.stage);
 			Core::Write(out, binding.count);
-			Core::Write(out, binding.type);
             nameLen = binding.name.size();
             Core::Write(out, nameLen);
             for (size_t i = 0; i < nameLen; ++i)

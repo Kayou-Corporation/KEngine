@@ -87,6 +87,8 @@ struct Binding
 {
     uint32_t index = UINT32_MAX;
 	DescriptorType type = DescriptorType::Sampler;
+    uint32_t usage;
+    uint32_t access;
     ShaderStage stage{};
     uint32_t count = 0;
     std::string name{};
@@ -165,6 +167,7 @@ private:
     ShaderData Reflect(ShaderData& bin, slang::ProgramLayout* layout, const ShaderStage& stage, bool isGlobalLayout, bool usesGlobalLayout) const;
     static std::vector<VertexAttributeLayout> ReflectVertexInputs(slang::ProgramLayout* layout);
     uint32_t GetScope(slang::VariableLayoutReflection* field) const;
+    void GetMemoryAccess(slang::VariableLayoutReflection* field, uint32_t& usageValue, uint32_t& accessValue) const;
     uint32_t GetPass(slang::ProgramLayout* layout) const;
 
 
