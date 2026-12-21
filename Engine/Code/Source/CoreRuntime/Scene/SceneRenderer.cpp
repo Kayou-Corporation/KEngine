@@ -74,7 +74,7 @@ void SceneRenderer::Record()
 void SceneRenderer::CreateContextResources()
 {
     // globalShader resource :
-    std::vector<ShaderResourceReference> contextResourceReference = m_currentSceneShadersCache->CreateOwnerlessResourcesCache({GLOBALLAYOUT_NAME}, {ResourceScope::World, ResourceScope::Group, ResourceScope::Object});
+    std::vector<ShaderResourceReference> contextResourceReference = m_currentSceneShadersCache->CreateOwnerlessResourcesCache({GLOBALLAYOUT_SHADER_NAME}, {ResourceScope::World, ResourceScope::Group, ResourceScope::Object});
 
     // Context :
     //EntityID contextID = m_weakSceneReference->GetContextID();

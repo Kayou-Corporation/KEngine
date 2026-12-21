@@ -13,12 +13,13 @@
 #include "Memory/KUniquePtr.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
-#define GLOBALDESCRIPTOR_FRAME_NAME "frameData"
-#define GLOBALDESCRIPTOR_DRAW_NAME "drawData"
+//#define GLOBALDESCRIPTOR_FRAME_NAME "frameData"
+//#define GLOBALDESCRIPTOR_DRAW_NAME "drawData"
 
-#define GLOBALLAYOUT_NAME "globalLayout"
-#define GLOBALLAYOUT_TEXTURES_NAME "globalTextures"
-#define GLOBALLAYOUT_MODELS_NAME "globalModels"
+//#define GLOBALLAYOUT_NAME "globalLayoutDefinition"
+//#define GLOBALLAYOUT_MODELS_NAME "globalModels"
+//#define GLOBALLAYOUT_TEXTURES_NAME "globalTextures"
+//#define GLOBALLAYOUT_LAYOUT_SAMPLERS "globalSamplers"
 
 enum DrawCommandFlag : uint32_t
 {

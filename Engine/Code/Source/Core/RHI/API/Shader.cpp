@@ -869,9 +869,11 @@ std::vector<Descriptor> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
 		for (uint32_t j = 0; j < bindingCount; ++j)
 		{
 			Core::Read(in, descriptors[i].bindings[j].index);
+			Core::Read(in, descriptors[i].bindings[j].type);
+            Core::Read(in, descriptors[i].bindings[j].usage);
+            Core::Read(in, descriptors[i].bindings[j].access);
 			Core::Read(in, descriptors[i].bindings[j].stage);
 			Core::Read(in, descriptors[i].bindings[j].count);
-			Core::Read(in, descriptors[i].bindings[j].type);
             Core::Read(in, nameLen);
             for (size_t k = 0; k < nameLen; ++k)
             {

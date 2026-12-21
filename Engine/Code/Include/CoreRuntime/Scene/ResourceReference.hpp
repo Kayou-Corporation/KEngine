@@ -73,7 +73,7 @@ struct ShaderResourceReference
     ResourceScope                           resourceScope;
 
 
-    // My reimplement this ? not sure
+    // Maybe reimplement this ? not sure
     // Can only use one at a time
     //std::vector<DescriptorSetSubResource>  descriptorSetSubResources;
     //std::vector<PushConstantSubResource>   pushConstantSubResources;
