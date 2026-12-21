@@ -1,10 +1,10 @@
 ﻿#include "ShadersDataTable.hpp"
 
 #include "KEngine.hpp"
+#include "RHI/API/PushConstant.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
-
-ShadersDataTable::ShadersDataTable()
+    ShadersDataTable::ShadersDataTable()
 {
     m_shaderEntries.reserve(50);
     m_currentID = 0;
@@ -75,6 +75,85 @@ ShaderBindingData ShadersDataTable::GetShaderBindingData(const std::string &shad
     return data;
 }
 
+Core::DescriptorSetLayoutHandle ShadersDataTable::GetMatchingLayout(const std::string &shaderName, Core::DescriptorSetHandle descriptorSet)
+{
+    const std::vector<Core::Binding>& descriptorBindings = descriptorSet->GetBindings();
+
+    auto it = m_shaderNameToPos.find(shaderName);
+    if (it == m_shaderNameToPos.end())
+    {
+        return Core::DescriptorSetLayoutHandle{};
+    }
+
+    const ShaderBindingData& data = m_shaderBindingData[it->second];
+
+    for (const Core::DescriptorSetLayoutHandle& layout : data.descriptorSetLayouts)
+    {
+        const std::vector<Core::Binding>& layoutBindings = layout->GetShaderBindings();
+
+        if (layoutBindings.size() != descriptorBindings.size())
+        {
+            continue;
+        }
+
+        bool isMatch = true;
+        for (size_t i = 0; i < layoutBindings.size(); ++i)
+        {
+            if (!IsEqual(layoutBindings[i], descriptorBindings[i]))
+            {
+                isMatch = false;
+                break;
+            }
+        }
+
+        if (isMatch)
+        {
+            return layout;
+        }
+    }
+
+    return Core::DescriptorSetLayoutHandle{};
+}
+
+Core::PushConstantLayoutHandle ShadersDataTable::GetMatchingLayout(const std::string &shaderName, Core::PushConstantHandle pushConstant)
+{
+    auto it = m_shaderNameToPos.find(shaderName);
+    if (it == m_shaderNameToPos.end())
+    {
+        return Core::PushConstantLayoutHandle{};
+    }
+
+    const ShaderBindingData& data = m_shaderBindingData[it->second];
+    const auto& pcRanges = pushConstant->GetAllConstants();
+
+    for (const Core::PushConstantLayoutHandle& layout : data.pushConstantLayouts)
+    {
+        const auto& layoutRanges = layout->GetBindings();
+
+        if (layoutRanges.size() != pcRanges.size())
+        {
+            continue;
+        }
+
+        bool isMatch = true;
+        for (size_t i = 0; i < layoutRanges.size(); ++i)
+        {
+            if (!IsEqual(layoutRanges[i], pcRanges[i]))
+            {
+                isMatch = false;
+                break;
+            }
+        }
+
+        if (isMatch)
+        {
+            return layout;
+        }
+    }
+
+    return Core::PushConstantLayoutHandle{};
+}
+
 uint32_t ShadersDataTable::GetNextShaderID()
 {
     m_currentID++;
@@ -107,6 +186,42 @@ void ShadersDataTable::LoadShaderBindingData(const ShaderEntry &entry)
 
         data.hasBeenLoaded = true;
     }
+}
+
+bool ShadersDataTable::IsEqual(Core::Binding bindingA, Core::Binding bindingB)
+{
+    if (bindingA.index != bindingB.index)
+        return false;
+    if (bindingA.type != bindingB.type)
+        return false;
+    if (bindingA.usage != bindingB.usage)
+        return false;
+    if (bindingA.access != bindingB.access)
+        return false;
+    if (bindingA.stage != bindingB.stage)
+        return false;
+    if (bindingA.count != bindingB.count)
+        return false;
+    if (bindingA.name != bindingB.name)
+        return false;
+    if (bindingA.isBindlessArray != bindingB.isBindlessArray)
+        return false;
+
+    return true;
+}
+
+bool ShadersDataTable::IsEqual(Core::PushConstantBinding bindingA, Core::PushConstantRange bindingB)
+{
+    if (bindingA.name != bindingB.constantName)
+        return false;
+    if (bindingA.offset != bindingB.constantOffset)
+        return false;
+    if (bindingA.size != bindingB.constantSize)
+        return false;
+    if (bindingA.type != bindingB.constantType)
+        return false;
+
+    return true;
 }
 
 END_NAMESPACE_3DRENDERER

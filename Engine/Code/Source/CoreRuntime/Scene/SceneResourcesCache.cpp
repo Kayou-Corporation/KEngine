@@ -15,11 +15,32 @@ std::vector<SceneResourcesCache> SceneResourcesCache::CreateOwnerlessResourceCac
     // TODO : Implement this
     if (shaderCache.type == ShaderResourceType::DescriptorSet)
     {
-       
-    }
-    else
-    {
+        const std::vector<Core::Binding>& bindings = shaderCache.descriptorSets->GetBindings();
 
+        for (const Core::Binding& binding : bindings)
+        {
+            // SceneResourceCache
+            SceneResourcesCache resourceCache;
+
+            // Actual cache creation
+            DescriptorSetBindingKind bindingKind = GetBindingKindFromDescriptorType(binding.type);
+            switch (bindingKind)
+            {
+                case DescriptorSetBindingKind::Buffer:
+                    break;
+                case DescriptorSetBindingKind::Image:
+                    break;
+                case DescriptorSetBindingKind::AccelerationStructure:
+                    break;
+                default:
+                    spdlog::error("SceneResourcesCache::CreateOwnerlessResourceCache : Unsupported binding kind");
+                    break;
+            }
+
+            //SceneResourcesCache resourceCache;
+            //// TODO : Create the resources based on the binding type
+            //sceneResourcesCache.push_back(resourceCache);
+        }
     }
 
     if (sceneResourcesCache.empty())
@@ -29,5 +50,49 @@ std::vector<SceneResourcesCache> SceneResourcesCache::CreateOwnerlessResourceCac
 
     return sceneResourcesCache;
 }
+
+//Core::BufferHandle SceneResourcesCache::CreateBufferResource(const Core::Binding& binding)
+//{
+//    Core::BufferSpecs bufferSpecs;
+//    bufferSpecs.primaryUsage = GetBufferUsageFromDescriptorType(binding.type);
+//    bufferSpecs.size = binding.count * sizeof(float);
+//}
+
+Core::BufferUsage SceneResourcesCache::GetBufferUsageFromDescriptorType(Core::DescriptorType descriptorType)
+{
+    switch (descriptorType)
+    {
+        case Core::DescriptorType::UniformBuffer:
+            return Core::BufferUsage::Uniform;
+
+        case Core::DescriptorType::StorageBuffer:
+            return Core::BufferUsage::Storage;
+
+        default:
+            spdlog::error("SceneResourcesCache::GetBufferUsageFromDescriptorType : Unsupported descriptor type");
+            return Core::BufferUsage::Undefined;
+    }
+}
+
+DescriptorSetBindingKind SceneResourcesCache::GetBindingKindFromDescriptorType(Core::DescriptorType descriptorType)
+{
+    switch (descriptorType)
+    {
+        case Core::DescriptorType::SampledImage:
+            return DescriptorSetBindingKind::Image;
+
+        case Core::DescriptorType::UniformBuffer:
+        case Core::DescriptorType::StorageBuffer:
+            return DescriptorSetBindingKind::Buffer;
+
+        case Core::DescriptorType::AccelerationStructure:
+            return DescriptorSetBindingKind::AccelerationStructure;
+
+        default:
+            spdlog::error("SceneResourcesCache::GetBindingKindFromDescriptorType : Unsupported descriptor type");
+            return DescriptorSetBindingKind::COUNT;
+    }
+}
+
 
 END_NAMESPACE_CORERUNTIME

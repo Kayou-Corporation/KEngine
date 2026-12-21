@@ -35,6 +35,7 @@ struct ShaderCache
     bool useSpecialPool;
 
     /// Resources associated with the cache
+    /// Only use one at a time
     Core::DescriptorSetHandle descriptorSets;
     Core::PushConstantHandle pushConstants;
 };

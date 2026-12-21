@@ -298,7 +298,9 @@ enum class BufferUsage
 	TransferSrc,
 	TransferDst,
 
-	DrawIndirect
+	DrawIndirect,
+
+	Undefined
 };
 
 enum class MemoryAccess

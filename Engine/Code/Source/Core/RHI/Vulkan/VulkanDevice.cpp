@@ -1182,18 +1182,20 @@ PushConstantHandle VulkanDevice::CreatePushConstant(PushConstantLayoutHandle lay
 	KSharedPtr<VulkanPushConstantLayout> RHIVulkanLayout = StaticCast<VulkanPushConstantLayout>(layout);
 
 	const std::vector<VulkanConstant>& vkConstants = RHIVulkanLayout->GetAllConstants();
+	const std::vector<PushConstantBinding> bindings = RHIVulkanLayout->GetBindings();
 
 	std::vector<PushConstantRange> pushConstants;
 	uint32_t totalSize = 0;
-	for (const VulkanConstant& vkConstant : vkConstants)
+	for (uint32_t i = 0; i < vkConstants.size(); ++i)
 	{
 		PushConstantRange pushConstant;
-		pushConstant.constantName = vkConstant.constantName;
-		pushConstant.constantSize = vkConstant.size;
-		pushConstant.constantOffset = vkConstant.offset;
+		pushConstant.constantName = vkConstants[i].constantName;
+		pushConstant.constantSize = vkConstants[i].size;
+		pushConstant.constantOffset = vkConstants[i].offset;
+		pushConstant.constantType = bindings[i].type;
 		pushConstants.push_back(pushConstant);
 
-		totalSize += vkConstant.size;
+		totalSize += vkConstants[i].size;
 	}
 
 	RHIVulkanPushConstant->SetTotalSize(totalSize);

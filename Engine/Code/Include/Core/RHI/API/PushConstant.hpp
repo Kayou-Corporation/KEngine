@@ -13,6 +13,7 @@ struct PushConstantRange
     std::string constantName;
     uint32_t constantSize;
     uint32_t constantOffset;
+    ShaderDataType constantType;
 };
 
 class PushConstant
@@ -23,6 +24,7 @@ public:
     KAPI uint32_t GetTotalSize() const {return m_totalSize;}
     KAPI PushConstantRange GetConstant(std::string name) const;
     KAPI PushConstantRange GetConstant(uint32_t offset) const;
+    KAPI const  std::vector<PushConstantRange>& GetAllConstants() const {return m_constants;}
 
 protected:
     uint32_t m_totalSize = 0;

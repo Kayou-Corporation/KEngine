@@ -5,10 +5,10 @@
 #include "Renderer3DModule.hpp"
 #include "RHI/API/RHI.hpp"
 #include "RHI/API/PipelineCommon.hpp"
+#include "RHI/API/PushConstant.hpp"
 
 BEGIN_NAMESPACE_3DRENDERER
-
-struct ShaderEntry
+	struct ShaderEntry
 {
 	std::string shaderName;
 	Core::ShaderStage shaderStage;
@@ -39,10 +39,14 @@ public:
 	void RemoveAllShaderEntries();
 
 	ShaderBindingData GetShaderBindingData(const std::string& shaderName);
+	Core::DescriptorSetLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::DescriptorSetHandle descriptorSet);
+	Core::PushConstantLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::PushConstantHandle pushConstant);
 
 private:
 	uint32_t GetNextShaderID();
 	void LoadShaderBindingData(const ShaderEntry& entry);
+	bool IsEqual(Core::Binding bindingA, Core::Binding bindingB);
+	bool IsEqual(Core::PushConstantBinding bindingA, Core::PushConstantRange bindingB);
 
 
 	std::vector<ShaderEntry> m_shaderEntries;
