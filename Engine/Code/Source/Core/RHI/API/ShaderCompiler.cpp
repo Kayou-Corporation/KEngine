@@ -708,15 +708,16 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
         totalSize += sizeof(desc.index);
         totalSize += sizeof(size_t);
         totalSize += desc.name.size();
-        totalSize += sizeof(desc.scope);
+        totalSize += desc.rawAttributes.size() * sizeof(RawAttribute);
         for (const RawDescriptorSetBinding& binding : desc.bindings)
         {
             totalSize += sizeof(binding.index);
             totalSize += sizeof(binding.type);
-            totalSize += sizeof(binding.usage);
-            totalSize += sizeof(binding.access);
+            totalSize += sizeof(binding.dataSize);
+            totalSize += sizeof(binding.isBindlessArray);
             totalSize += sizeof(binding.stage);
             totalSize += sizeof(binding.count);
+            totalSize += binding.rawAttributes.size() * sizeof(RawAttribute);
             totalSize += sizeof(size_t);
             totalSize += binding.name.size();
         }
@@ -730,7 +731,7 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
         totalSize += sizeof(pc.offset);
         totalSize += sizeof(pc.stage);
 
-        totalSize += sizeof(pc.scope);
+        totalSize += pc.rawAttributes.size() * sizeof(RawAttribute);
 
         for (const RawPushConstantBinding& pcb : pc.bindings)
         {
@@ -739,6 +740,7 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
             totalSize += sizeof(pcb.offset);
             totalSize += sizeof(pcb.size);
             totalSize += sizeof(pcb.type);
+            totalSize += pcb.rawAttributes.size() * sizeof(RawAttribute);
         }
     }
 
