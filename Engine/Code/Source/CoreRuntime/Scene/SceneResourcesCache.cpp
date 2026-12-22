@@ -1,4 +1,5 @@
 ﻿#include "Scene/SceneResourcesCache.hpp"
+#include "RHI/API/Sampler.hpp"
 
 BEGIN_NAMESPACE_CORERUNTIME
 std::vector<SceneResourcesCache> SceneResourcesCache::CreateOwnerlessResourceCache(const ShaderResourceReference& shaderResourceReference)
@@ -70,7 +71,7 @@ Core::BufferUsage SceneResourcesCache::GetBufferUsageFromDescriptorType(Core::De
 
         default:
             spdlog::error("SceneResourcesCache::GetBufferUsageFromDescriptorType : Unsupported descriptor type");
-            return Core::BufferUsage::Undefined;
+            return Core::BufferUsage::Storage;
     }
 }
 
