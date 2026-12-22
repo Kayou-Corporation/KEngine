@@ -39,14 +39,14 @@ public:
 	void RemoveAllShaderEntries();
 
 	ShaderBindingData GetShaderBindingData(const std::string& shaderName);
-	Core::DescriptorSetLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::DescriptorSetHandle descriptorSet);
-	Core::PushConstantLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::PushConstantHandle pushConstant);
+	//Core::DescriptorSetLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::DescriptorSetHandle descriptorSet);
+	//Core::PushConstantLayoutHandle GetMatchingLayout(const std::string& shaderName, Core::PushConstantHandle pushConstant);
 
 private:
 	uint32_t GetNextShaderID();
 	void LoadShaderBindingData(const ShaderEntry& entry);
-	bool IsEqual(Core::Binding bindingA, Core::Binding bindingB);
-	bool IsEqual(Core::PushConstantBinding bindingA, Core::PushConstantRange bindingB);
+	bool IsEqual(Core::RawDescriptorSetBinding bindingA, Core::RawDescriptorSetBinding bindingB);
+	bool IsEqual(Core::RawPushConstantBinding bindingA, Core::RawPushConstantBinding bindingB);
 
 
 	std::vector<ShaderEntry> m_shaderEntries;

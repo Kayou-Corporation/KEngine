@@ -59,7 +59,7 @@ private:
     DescriptorSetBindingKind GetBindingKindFromDescriptorType(Core::DescriptorType descriptorType);
 
     // Buffer
-    Core::BufferHandle CreateBufferResource(const Core::Binding& binding);
+    //Core::BufferHandle CreateBufferResource(const Core::Binding& binding);
     Core::BufferUsage GetBufferUsageFromDescriptorType(Core::DescriptorType descriptorType);
 
 

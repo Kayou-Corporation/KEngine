@@ -4,6 +4,7 @@
 #include <unordered_map>
 
 #include "RHI/API/RHI.hpp"
+#include "RHI/API/ShaderCompiler.hpp"
 #include "RHI/API/Shader.hpp"
 
 BEGIN_NAMESPACE_CORE

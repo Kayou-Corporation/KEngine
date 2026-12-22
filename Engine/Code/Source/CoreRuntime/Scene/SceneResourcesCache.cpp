@@ -16,9 +16,9 @@ std::vector<SceneResourcesCache> SceneResourcesCache::CreateOwnerlessResourceCac
     // TODO : Implement this
     if (shaderCache.type == ShaderResourceType::DescriptorSet)
     {
-        const std::vector<Core::Binding>& bindings = shaderCache.descriptorSets->GetBindings();
+        const std::vector<Core::RawDescriptorSetBinding>& bindings = shaderCache.descriptorSets->GetBindings();
 
-        for (const Core::Binding& binding : bindings)
+        for (const Core::RawDescriptorSetBinding& binding : bindings)
         {
             // SceneResourceCache
             SceneResourcesCache resourceCache;

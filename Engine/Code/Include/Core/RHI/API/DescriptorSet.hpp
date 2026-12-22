@@ -3,7 +3,7 @@
 
 #include "CoreModule.hpp"
 #include "Export.hpp"
-#include "Shader.hpp"
+#include "ShaderResources.hpp"
 
 BEGIN_NAMESPACE_CORE
 
@@ -18,12 +18,12 @@ public:
 
     KAPI std::string GetName() const {return m_name; }
 
-    KAPI const std::vector<Binding>& GetBindings() const { return m_shadersBindings; }
+    KAPI const std::vector<RawDescriptorSetBinding>& GetBindings() const { return m_shadersBindings; }
 
 protected:
     std::string m_name;
 
-    std::vector<Binding> m_shadersBindings;
+    std::vector<RawDescriptorSetBinding> m_shadersBindings;
     bool hasBoundless = false;
 };
 

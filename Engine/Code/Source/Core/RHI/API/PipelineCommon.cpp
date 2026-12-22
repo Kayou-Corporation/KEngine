@@ -7,7 +7,7 @@ BEGIN_NAMESPACE_CORE
 const std::unordered_map<DescriptorType, uint32_t> DescriptorSetLayout::GetShaderBindingsRange() const
 {
 	std::unordered_map<DescriptorType, uint32_t> bindingRange;
-	for (const Binding& binding : m_shaderBindings)
+	for (const RawDescriptorSetBinding& binding : m_shaderBindings)
 	{
 		bindingRange[binding.type] = binding.count;
 	}
