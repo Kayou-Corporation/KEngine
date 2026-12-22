@@ -55,12 +55,15 @@ private:
 
 	void WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const;
     void WriteReflectionDataSize(std::ofstream& out, const ShaderData& bin) const;
+    void WriteShaderAttributes(std::ofstream& out, const ShaderData& bin) const;
+    void WriteVariableAttributes(std::ofstream& out, const std::vector<RawAttribute>& attributes) const;
 	void WriteDescriptors(std::ofstream& out, const std::vector<RawDescriptorSet>& descriptors) const;
 	void WritePushConstants(std::ofstream& out, const std::vector<RawPushConstant>& pushConstants) const;
 	void WriteVertexAttributes(std::ofstream& out, const std::vector<VertexAttributeLayout>& vertexAttributeLayouts) const;
 	void WriteVertexBindings(std::ofstream& out, const std::vector<VertexBindingLayout>& vertexBindingLayouts) const;
 
 	void ReadReflectionData(std::ifstream& in, ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const;
+    std::vector<RawAttribute> ReadRawAttributes(std::ifstream& in) const;
 	std::vector<RawDescriptorSet> ReadDescriptors(std::ifstream& in) const;
 	std::vector<RawPushConstant> ReadPushConstants(std::ifstream& in) const;
 	std::vector<VertexAttributeLayout> ReadVertexAttributes(std::ifstream& in) const;
