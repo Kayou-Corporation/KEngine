@@ -14,7 +14,7 @@ public:
 
 	KAPI std::string GetName() const { return m_descriptorName; }
 	KAPI uint32_t GetIndex() const { return m_descriptorIndex; }
-	KAPI bool GetHasBoundless() const { return hasBoundless; }
+	KAPI bool GetHasBoundless() const { return m_hasBoundless; }
 
 	KAPI const std::vector<RawDescriptorSetBinding>& GetBindings() const { return m_bindings; }
 	KAPI const std::vector<std::string> GetBindingsNames() const;
@@ -25,7 +25,7 @@ public:
 protected:
 	std::string m_descriptorName;
 	uint32_t m_descriptorIndex;
-	bool hasBoundless = false;
+	bool m_hasBoundless = false;
 
 	std::vector<RawDescriptorSetBinding> m_bindings;
 	std::vector<RawAttribute> m_attributes;
@@ -41,7 +41,9 @@ public:
 	KAPI uint32_t GetSize() const { return m_size; }
 	KAPI uint32_t GetOffset() const { return m_offset; }
 	KAPI ShaderStage GetStage() const { return m_stage; }
+
 	KAPI const std::vector<RawPushConstantBinding>& GetConstants() const { return m_constants; }
+	KAPI const std::vector<RawAttribute>& GetAttributes() const { return m_attributes; }
 
 protected:
 	std::string  m_name;

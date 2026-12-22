@@ -29,6 +29,7 @@ public:
 
     KAPI bool IsGlobalLayout() const { return m_isGlobalLayout; }
     KAPI bool UsesGlobalLayout() const { return m_usesGlobalLayout; }
+    KAPI const std::vector<RawAttribute>& GetAttributes() const { return m_attributes; }
 
     KAPI const VertexAttributeLayout GetVertexAttributeLayout(const std::string& name) const;
 
@@ -40,12 +41,12 @@ public:
     void SetVertexBindings(const std::vector<VertexBindingLayout>& vertexBindings) { m_vertexBindings = vertexBindings; }
     void SetIsGlobalLayout(const bool isGlobalLayout) { m_isGlobalLayout = isGlobalLayout; }
     void SetUsesGlobalLayout(const bool usesGlobalLayout) { m_usesGlobalLayout = usesGlobalLayout; }
-    void SetShaderPass(const uint32_t pass) { m_associatedPass = pass; }
+    void SetAttributes(const std::vector<RawAttribute>& attributes) { m_attributes = attributes; }
 
 protected:
     std::string m_name;
     ShaderStage m_type{};
-    uint32_t m_associatedPass;
+    std::vector<RawAttribute> m_attributes{};
 	std::vector<RawDescriptorSet> m_descriptors{};
 	std::vector<RawPushConstant> m_pushConstants{};
     std::vector<VertexAttributeLayout> m_vertexAttributes{};

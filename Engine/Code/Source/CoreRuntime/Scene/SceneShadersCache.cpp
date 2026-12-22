@@ -97,28 +97,30 @@ std::vector<ShaderResourceReference> SceneShadersCache::CreateOwnerlessResources
 
 ResourceScope SceneShadersCache::GetDescriptorSetLayoutScope(const Core::DescriptorSetLayoutHandle& layout)
 {
-    if (layout != nullptr)
-    {
-        switch (layout->GetScope())
-        {
-            case 0:
-                return ResourceScope::Context;
-                break;
-            case 1:
-                return ResourceScope::World;
-                break;
-            case 2:
-                return ResourceScope::Group;
-                break;
-            case 3:
-                return ResourceScope::Object;
-                break;
-
-            default:
-                spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
-                return ResourceScope::Context;
-        }
-    }
+    (void)layout;
+    //TODO : FIX / REWORK
+    //if (layout != nullptr)
+    //{
+    //    switch (layout->GetScope())
+    //    {
+    //        case 0:
+    //            return ResourceScope::Context;
+    //            break;
+    //        case 1:
+    //            return ResourceScope::World;
+    //            break;
+    //        case 2:
+    //            return ResourceScope::Group;
+    //            break;
+    //        case 3:
+    //            return ResourceScope::Object;
+    //            break;
+//
+    //        default:
+    //            spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
+    //            return ResourceScope::Context;
+    //    }
+    //}
 
     spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout pointer, cannot get scope");
     return ResourceScope::Context;
@@ -126,28 +128,30 @@ ResourceScope SceneShadersCache::GetDescriptorSetLayoutScope(const Core::Descrip
 
 ResourceScope SceneShadersCache::GetPushConstantLayoutScope(const Core::PushConstantLayoutHandle& layout)
 {
-    if (layout != nullptr)
-    {
-        switch (layout->GetScope())
-        {
-            case 0:
-                return ResourceScope::Context;
-                break;
-            case 1:
-                return ResourceScope::World;
-                break;
-            case 2:
-                return ResourceScope::Group;
-                break;
-            case 3:
-                return ResourceScope::Object;
-                break;
-
-            default:
-                spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
-                return ResourceScope::Context;
-        }
-    }
+    (void)layout;
+    //TODO : FIX / REWORK
+    //if (layout != nullptr)
+    //{
+    //    switch (layout->GetScope())
+    //    {
+    //        case 0:
+    //            return ResourceScope::Context;
+    //            break;
+    //        case 1:
+    //            return ResourceScope::World;
+    //            break;
+    //        case 2:
+    //            return ResourceScope::Group;
+    //            break;
+    //        case 3:
+    //            return ResourceScope::Object;
+    //            break;
+//
+    //        default:
+    //            spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout scope value");
+    //            return ResourceScope::Context;
+    //    }
+    //}
 
     spdlog::error("SceneShadersCache::GetDescriptorSetLayoutScope : Invalid layout pointer, cannot get scope");
     return ResourceScope::Context;
@@ -198,7 +202,7 @@ ShaderCacheID SceneShadersCache::CreateDescriptorSetCache(const Core::Descriptor
     {
         Core::DescriptorPoolSpecs poolSpecs;
         poolSpecs.maxDescriptorSetsCount = 1;
-        poolSpecs.descriptors = layout->GetShaderBindingsRange();
+        poolSpecs.descriptors = layout->GetBindingsRange();
         poolSpecs.poolForArray = true;
 
         Core::DescriptorPoolHandle pool = device->CreateDescriptorPool(poolSpecs);

@@ -62,8 +62,11 @@ void VulkanPushConstantLayout::Clear()
 {
 	m_name.clear();
 	m_size = 0;
-	m_bindings.clear();
+	m_offset = 0;
+	m_stage = ShaderStage::All;
+	m_attributes.clear();
 	m_constants.clear();
+	m_vulkanConstants.clear();
 	m_pushConstantRange = vk::PushConstantRange();
 }
 

@@ -94,7 +94,7 @@ void VulkanCommandList::BindPushConstant(PipelineLayoutHandle pipelineLayout, Pu
 	Core::KSharedPtr<VulkanPushConstant> RHVulkanPushConstant = StaticCast<VulkanPushConstant>(pushConstant);
 
 	vk::PipelineLayout vkPipelineLayout = RHVulkanPipelineLayout->GetHandle();
-	vk::PushConstantRange vkPushConstantRange = RHVulkanPushConstant->GetVkRange();
+	vk::PushConstantRange vkPushConstantRange = RHVulkanPushConstant->GetHandle();
 
 	m_handle->cmdBuffer.pushConstants(vkPipelineLayout, vkPushConstantRange.stageFlags, offset, vkPushConstantRange.size, RHVulkanPushConstant->GetRawData());
 }

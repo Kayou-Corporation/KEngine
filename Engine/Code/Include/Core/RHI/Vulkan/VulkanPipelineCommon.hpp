@@ -33,7 +33,7 @@ public:
 public:
 	void SetRHIName(std::string name) { m_descriptorName = name; }
 	void SetRHIIndex(uint32_t index) { m_descriptorIndex = index; }
-	void SetRHIHasBoundless(bool array) { hasBoundless = array; }
+	void SetRHIHasBoundless(bool array) { m_hasBoundless = array; }
 	void SetRHIBindings(const std::vector<RawDescriptorSetBinding>& bindings) { m_bindings = bindings; }
 	void SetRHIAttributes(const std::vector<RawAttribute>& attributes) { m_attributes = attributes; }
 

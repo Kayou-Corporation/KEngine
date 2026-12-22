@@ -10,13 +10,20 @@ public:
     VulkanPushConstant() = default;
     virtual ~VulkanPushConstant() override = default;
 
-    void SetTotalSize(uint32_t size) { m_totalSize = size; }
-    void SetRawData(void* data) { rawData = data; }
-    void SetRange(std::vector<PushConstantRange> ranges) { m_constants = ranges; }
-    void SetVkRange(vk::PushConstantRange range) { m_range = range; }
+    vk::PushConstantRange GetHandle() { return m_range; }
 
-    void* GetRawData() { return rawData; }
-    vk::PushConstantRange GetVkRange() { return m_range; }
+// RHI Setter :
+public:
+    void SetRHIName(std::string name) { m_name = name; }
+    void SetRHISize(uint32_t size) { m_size = size; }
+    void SetRHIOffset(uint32_t offset) { m_offset = offset; }
+    void SetRHIStage(ShaderStage stage) { m_stage = stage; }
+    void SetRHIConstants(std::vector<RawPushConstantBinding> constants) { m_constants = constants; }
+    void SetRHIAttributes(const std::vector<RawAttribute>& attributes) { m_attributes = attributes; }
+
+// Vulkan Setter:
+    void SetHandle(vk::PushConstantRange range) { m_range = range; }
+    void SetRawData(void* data) { rawData = data; }
 
 protected:
     vk::PushConstantRange m_range;
