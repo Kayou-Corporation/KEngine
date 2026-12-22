@@ -4,10 +4,21 @@
 
 BEGIN_NAMESPACE_CORE
 
-const std::unordered_map<DescriptorType, uint32_t> DescriptorSetLayout::GetShaderBindingsRange() const
+const std::vector<std::string> DescriptorSetLayout::GetBindingsNames() const
+{
+	std::vector<std::string> allNames;
+	allNames.reserve(m_bindings.size());
+	for (const RawDescriptorSetBinding& binding : m_bindings)
+	{
+		allNames.push_back(binding.name);
+	}
+	return allNames;
+}
+
+const std::unordered_map<DescriptorType, uint32_t> DescriptorSetLayout::GetBindingsRange() const
 {
 	std::unordered_map<DescriptorType, uint32_t> bindingRange;
-	for (const RawDescriptorSetBinding& binding : m_shaderBindings)
+	for (const RawDescriptorSetBinding& binding : m_bindings)
 	{
 		bindingRange[binding.type] = binding.count;
 	}

@@ -7,8 +7,6 @@
 
 BEGIN_NAMESPACE_CORE
 
-//std::vector<Core::DescriptorType>
-
 class DescriptorSetLayout
 {
 public:
@@ -17,22 +15,20 @@ public:
 	KAPI std::string GetName() const { return m_descriptorName; }
 	KAPI uint32_t GetIndex() const { return m_descriptorIndex; }
 	KAPI bool GetHasBoundless() const { return hasBoundless; }
-	KAPI const std::vector<RawDescriptorSetBinding>& GetShaderBindings() const { return m_shaderBindings; }
-	KAPI const std::unordered_map<Core::DescriptorType, uint32_t> GetShaderBindingsRange() const;
-	KAPI uint32_t GetScope() const { return m_scope; }
 
-	KAPI void SetName(std::string name) { m_descriptorName = name; }
-	KAPI void SetIndex(uint32_t index) { m_descriptorIndex = index; }
-	KAPI void SetHasBoundless(bool array) { hasBoundless = array; }
-	KAPI void SetShaderBinding(const std::vector<RawDescriptorSetBinding>& bindings) { m_shaderBindings = bindings; }
-	KAPI void SetScope(uint32_t scope) { m_scope = scope; }
+	KAPI const std::vector<RawDescriptorSetBinding>& GetBindings() const { return m_bindings; }
+	KAPI const std::vector<std::string> GetBindingsNames() const;
+	KAPI const std::unordered_map<Core::DescriptorType, uint32_t> GetBindingsRange() const;
+
+	KAPI const std::vector<RawAttribute>& GetAttributes() const { return m_attributes; }
 
 protected:
 	std::string m_descriptorName;
 	uint32_t m_descriptorIndex;
-	uint32_t m_scope;
 	bool hasBoundless = false;
-	std::vector<RawDescriptorSetBinding> m_shaderBindings;
+
+	std::vector<RawDescriptorSetBinding> m_bindings;
+	std::vector<RawAttribute> m_attributes;
 };
 
 
@@ -42,23 +38,19 @@ public:
 	virtual ~PushConstantLayout() = default;
 
 	KAPI std::string GetName() const { return m_name; }
-	KAPI uint32_t GetSize() const { return m_totalSize; }
+	KAPI uint32_t GetSize() const { return m_size; }
+	KAPI uint32_t GetOffset() const { return m_offset; }
 	KAPI ShaderStage GetStage() const { return m_stage; }
-	KAPI const std::vector<RawPushConstantBinding>& GetBindings() const { return m_bindings; }
-	KAPI uint32_t GetScope() const { return m_scope; }
-
-	KAPI void SetName(std::string name) { m_name = name; }
-	KAPI void SetSize(uint32_t offset) { m_totalSize = offset; }
-	KAPI void SetStage(ShaderStage stage) { m_stage = stage; }
-	KAPI void SetScope(uint32_t scope) { m_scope = scope; }
+	KAPI const std::vector<RawPushConstantBinding>& GetConstants() const { return m_constants; }
 
 protected:
 	std::string  m_name;
+	uint32_t m_size;
+	uint32_t m_offset;
 	ShaderStage m_stage;
-	uint32_t m_totalSize;
-	uint32_t m_scope;
 
-	std::vector<RawPushConstantBinding> m_bindings;
+	std::vector<RawPushConstantBinding> m_constants;
+	std::vector<RawAttribute> m_attributes;
 };
 
 class PipelineLayout

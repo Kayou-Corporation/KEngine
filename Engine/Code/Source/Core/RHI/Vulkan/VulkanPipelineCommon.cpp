@@ -3,9 +3,9 @@
 #include "spdlog/spdlog.h"
 
 BEGIN_NAMESPACE_CORE
-	VulkanBinding VulkanDescriptorSetLayout::GetBinding(std::string name)
+	VulkanBinding VulkanDescriptorSetLayout::GetVulkanBinding(std::string name)
 {
-	for (const VulkanBinding& binding : m_bindings)
+	for (const VulkanBinding& binding : m_vulkanBindings)
 	{
 		if (binding.name == name)
 		{
@@ -17,9 +17,9 @@ BEGIN_NAMESPACE_CORE
 	return VulkanBinding();
 }
 
-VulkanBinding VulkanDescriptorSetLayout::GetBinding(uint32_t bindingIndex)
+VulkanBinding VulkanDescriptorSetLayout::GetVulkanBinding(uint32_t bindingIndex)
 {
-	for (const VulkanBinding& binding : m_bindings)
+	for (const VulkanBinding& binding : m_vulkanBindings)
 	{
 		if (binding.binding.binding == bindingIndex)
 		{
@@ -31,33 +31,22 @@ VulkanBinding VulkanDescriptorSetLayout::GetBinding(uint32_t bindingIndex)
 	return VulkanBinding();
 }
 
-std::vector<std::string> VulkanDescriptorSetLayout::GetAllBindingsNames()
-{
-	std::vector<std::string> allDescriptorSetsLayoutsNames;
-	for (const VulkanBinding& binding : m_bindings)
-	{
-		allDescriptorSetsLayoutsNames.push_back(binding.name);
-	}
-
-	return allDescriptorSetsLayoutsNames;
-}
-
 std::vector<vk::DescriptorSetLayoutBinding>& VulkanDescriptorSetLayout::GetAllVulkanBindings()
 {
 	if (m_vulkanBindings.empty())
 	{
-		for (const VulkanBinding& vulkanBinding : m_bindings)
+		for (const VulkanBinding& vulkanBinding : m_vulkanBindings)
 		{
-			m_vulkanBindings.push_back(vulkanBinding.binding);
+			m_allVkBindings.push_back(vulkanBinding.binding);
 		}
 	}
 
-	return m_vulkanBindings;
+	return m_allVkBindings;
 }
 
-VulkanConstant VulkanPushConstantLayout::GetConstant(std::string name)
+VulkanConstant VulkanPushConstantLayout::GetVulkanConstant(std::string name)
 {
-	for (const VulkanConstant& constant : m_constants)
+	for (const VulkanConstant& constant : m_vulkanConstants)
 	{
 		if (constant.constantName == name)
 		{
@@ -72,7 +61,7 @@ VulkanConstant VulkanPushConstantLayout::GetConstant(std::string name)
 void VulkanPushConstantLayout::Clear()
 {
 	m_name.clear();
-	m_totalSize = 0;
+	m_size = 0;
 	m_bindings.clear();
 	m_constants.clear();
 	m_pushConstantRange = vk::PushConstantRange();
