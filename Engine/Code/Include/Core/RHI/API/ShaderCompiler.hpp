@@ -51,6 +51,7 @@ private:
     static inline ShaderDataType GetFormatFromSlangType(slang::TypeLayoutReflection* typeLayout);
     static inline ShaderDataType GetFormatFromSlangType(slang::VariableLayoutReflection* subField);
     static inline uint32_t GetFormatSize(ShaderDataType format);
+    static inline uint32_t GetDataSize(slang::TypeLayoutReflection* typeLayout);
 
 	void WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const;
     void WriteReflectionDataSize(std::ofstream& out, const ShaderData& bin) const;
@@ -204,6 +205,44 @@ inline uint32_t ShaderCompiler::GetFormatSize(ShaderDataType type)
     default:
         return 0;
     }
+}
+
+inline uint32_t ShaderCompiler::GetDataSize(slang::TypeLayoutReflection* typeLayout)
+{
+    if (!typeLayout)
+        return 0;
+
+    if (typeLayout->getKind() == slang::TypeReflection::Kind::Array)
+    {
+        typeLayout = typeLayout->getElementTypeLayout();
+        if (!typeLayout)
+            return 0;
+    }
+
+    const auto kind = typeLayout->getKind();
+
+    if (kind == slang::TypeReflection::Kind::ConstantBuffer ||
+        kind == slang::TypeReflection::Kind::ParameterBlock ||
+        kind == slang::TypeReflection::Kind::Resource)
+    {
+        slang::TypeLayoutReflection* elementLayout = typeLayout->getElementTypeLayout();
+        if (!elementLayout)
+            return 0;
+
+        size_t size = elementLayout->getSize(SLANG_PARAMETER_CATEGORY_UNIFORM);
+        if (size == 0)
+        {
+            size = elementLayout->getStride();
+        }
+        if (size == 0)
+        {
+            size = elementLayout->getSize();
+        }
+        return size;
+    }
+
+    size_t size = typeLayout->getSize(SLANG_PARAMETER_CATEGORY_UNIFORM);
+    return (size != 0) ? size : typeLayout->getSize();
 }
 
 template <typename T>

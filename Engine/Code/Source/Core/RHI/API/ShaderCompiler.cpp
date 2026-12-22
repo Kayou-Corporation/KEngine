@@ -378,6 +378,7 @@ ShaderData ShaderCompiler::Reflect(ShaderData& bin, slang::ProgramLayout* layout
                 RawDescriptorSetBinding binding{};
                 binding.index = bindingIndex;
                 binding.type = TranslateToRHI(bindingType, bindingShape);
+                binding.dataSize = GetDataSize(subTypeLayout);
                 binding.count = descriptorCount;
                 binding.stage = isGlobalLayout ? ShaderStage::All : stage;
                 binding.name = bindingName;
