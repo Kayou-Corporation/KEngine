@@ -33,7 +33,7 @@ VulkanBinding VulkanDescriptorSetLayout::GetVulkanBinding(uint32_t bindingIndex)
 
 std::vector<vk::DescriptorSetLayoutBinding>& VulkanDescriptorSetLayout::GetAllVulkanBindings()
 {
-	if (m_vulkanBindings.empty())
+	if (m_allVkBindings.empty())
 	{
 		for (const VulkanBinding& vulkanBinding : m_vulkanBindings)
 		{

@@ -574,10 +574,12 @@ std::vector<DescriptorSetLayoutHandle> VulkanDevice::CreateDescriptorSetsLayouts
 					vk::DescriptorBindingFlagBits::eVariableDescriptorCount
 				);
 				foundBoundless = true;
-			} else
+			}
+			else
 			{
 				bindingFlags.push_back({});
 			}
+			bindings.push_back(binding);
 		}
 
 		RHIVulkanDescriptor->SetVulkanBindings(bindings);
@@ -652,10 +654,12 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 						vk::DescriptorBindingFlagBits::eVariableDescriptorCount
 					);
 					foundBoundless = true;
-				} else
+				}
+				else
 				{
 					bindingFlags.push_back({});
 				}
+				bindings.push_back(binding);
 			}
 
 			RHIVulkanDescriptor->SetVulkanBindings(bindings);
@@ -734,10 +738,12 @@ DescriptorSetLayoutHandle VulkanDevice::CreateDescriptorSetLayout(ShaderHandle R
 						vk::DescriptorBindingFlagBits::eVariableDescriptorCount
 					);
 					foundBoundless = true;
-				} else
+				}
+				else
 				{
 					bindingFlags.push_back({});
 				}
+				bindings.push_back(binding);
 			}
 
 			RHIVulkanDescriptor->SetVulkanBindings(bindings);
