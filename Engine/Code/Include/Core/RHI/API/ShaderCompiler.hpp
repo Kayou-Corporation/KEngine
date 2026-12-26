@@ -55,6 +55,7 @@ private:
 
 	void WriteReflectionData(std::ofstream& out, const ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const;
     void WriteReflectionDataSize(std::ofstream& out, const ShaderData& bin) const;
+    size_t WriteReflectionAttributesSize(const std::vector<RawAttribute>& attributes) const;
     void WriteShaderAttributes(std::ofstream& out, const ShaderData& bin) const;
     void WriteVariableAttributes(std::ofstream& out, const std::vector<RawAttribute>& attributes) const;
 	void WriteDescriptors(std::ofstream& out, const std::vector<RawDescriptorSet>& descriptors) const;

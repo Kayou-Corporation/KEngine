@@ -700,59 +700,72 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
     size_t spirvSize = bin.spirv.size();
     size_t dxilSize = bin.dxil.size();
 
-    totalSize += bin.rawAttributes.size() * sizeof(RawAttribute);
+    // bin.rawAttributes
+    totalSize += WriteReflectionAttributesSize(bin.rawAttributes);
 
+    // bin.descriptors
+    totalSize += sizeof(uint32_t); // descriptorCount
     for (const RawDescriptorSet& desc : bin.descriptors)
     {
         totalSize += sizeof(desc.index);
-        totalSize += sizeof(size_t);
+        totalSize += sizeof(uint32_t); // nameLen
         totalSize += desc.name.size();
-        totalSize += desc.rawAttributes.size() * sizeof(RawAttribute);
+
+        totalSize += sizeof(uint32_t); // bindingCount
         for (const RawDescriptorSetBinding& binding : desc.bindings)
         {
             totalSize += sizeof(binding.index);
+            totalSize += sizeof(uint32_t); // nameLen
+            totalSize += binding.name.size();
             totalSize += sizeof(binding.type);
             totalSize += sizeof(binding.dataSize);
-            totalSize += sizeof(binding.isBindlessArray);
             totalSize += sizeof(binding.stage);
             totalSize += sizeof(binding.count);
-            totalSize += binding.rawAttributes.size() * sizeof(RawAttribute);
-            totalSize += sizeof(size_t);
-            totalSize += binding.name.size();
+            totalSize += sizeof(binding.isBindlessArray);
+            totalSize += WriteReflectionAttributesSize(binding.rawAttributes);
         }
+
+        totalSize += WriteReflectionAttributesSize(desc.rawAttributes);
     }
 
+    // bin.pushConstants
+    totalSize += sizeof(uint32_t); // pushConstantCount
     for (const RawPushConstant& pc : bin.pushConstants)
     {
-        totalSize += sizeof(size_t);
+        totalSize += sizeof(uint32_t); // nameLen
         totalSize += pc.name.size();
-        totalSize += pc.size;
+        totalSize += sizeof(pc.size);
         totalSize += sizeof(pc.offset);
         totalSize += sizeof(pc.stage);
 
-        totalSize += pc.rawAttributes.size() * sizeof(RawAttribute);
-
+        totalSize += sizeof(uint32_t); // bindingsCount
         for (const RawPushConstantBinding& pcb : pc.bindings)
         {
-            totalSize += sizeof(size_t);
+            totalSize += sizeof(uint32_t); // nameLen
             totalSize += pcb.name.size();
-            totalSize += sizeof(pcb.offset);
-            totalSize += sizeof(pcb.size);
             totalSize += sizeof(pcb.type);
-            totalSize += pcb.rawAttributes.size() * sizeof(RawAttribute);
+            totalSize += sizeof(pcb.size);
+            totalSize += sizeof(pcb.offset);
+            totalSize += WriteReflectionAttributesSize(pcb.rawAttributes);
         }
+
+        totalSize += WriteReflectionAttributesSize(pc.rawAttributes);
     }
 
+    // bin.vertexAttributes
+    totalSize += sizeof(uint32_t); // vertexAttributeCount
     for (const VertexAttributeLayout& va : bin.vertexAttributes)
     {
         totalSize += sizeof(va.location);
         totalSize += sizeof(va.binding);
         totalSize += sizeof(va.offset);
         totalSize += sizeof(va.format);
-        totalSize += sizeof(size_t);
+        totalSize += sizeof(uint32_t); // nameLen
         totalSize += va.name.size();
     }
 
+    // bin.vertexBindings
+    totalSize += sizeof(uint32_t); // vertexBindingCount
     for (const VertexBindingLayout& vb : bin.vertexBindings)
     {
         totalSize += sizeof(vb.binding);
@@ -762,11 +775,37 @@ void ShaderCompiler::WriteReflectionDataSize(std::ofstream & out, const ShaderDa
 
     Core::Write(out, totalSize);
     Core::Write(out, spirvSize);
-#if defined (KWINDOWS)
+#if defined(KWINDOWS)
     Core::Write(out, dxilSize);
 #else
     Core::Write(out, SIZE_MAX);
 #endif
+}
+
+size_t ShaderCompiler::WriteReflectionAttributesSize(const std::vector<RawAttribute> &attributes) const
+{
+    size_t size = sizeof(uint32_t);
+
+    for (const RawAttribute& attr : attributes)
+    {
+        size += sizeof(attr.nameHash);
+        size += sizeof(attr.argCount);
+
+        for (uint8_t i = 0; i < attr.argCount; ++i)
+        {
+            size += sizeof(uint8_t);
+            switch (attr.args[i].type)
+            {
+                case AttributeArg::Type::Bool:       size += sizeof(bool); break;
+                case AttributeArg::Type::Int:        size += sizeof(int32_t); break;
+                case AttributeArg::Type::Float:      size += sizeof(float); break;
+                case AttributeArg::Type::StringHash: size += sizeof(uint32_t); break;
+                default: break;
+            }
+        }
+    }
+
+    return size;
 }
 
 void ShaderCompiler::WriteShaderAttributes(std::ofstream &out, const ShaderData &bin) const
@@ -798,8 +837,8 @@ void ShaderCompiler::WriteShaderAttributes(std::ofstream &out, const ShaderData 
 
 void ShaderCompiler::WriteVariableAttributes(std::ofstream &out, const std::vector<RawAttribute> &attributes) const
 {
-    uint32_t attributeCount = attributes.size();
-    Core::Write(out, attributeCount);
+    uint32_t count = static_cast<uint32_t>(attributes.size());
+    Core::Write(out, count);
 
     for (const RawAttribute& attribute : attributes)
     {
@@ -825,42 +864,39 @@ void ShaderCompiler::WriteVariableAttributes(std::ofstream &out, const std::vect
 
 void ShaderCompiler::WriteDescriptors(std::ofstream& out, const std::vector<RawDescriptorSet>& descriptors) const
 {
-	uint32_t descriptorCount = static_cast<uint32_t>(descriptors.size());
-	Core::Write(out, descriptorCount);
+    uint32_t descriptorCount = static_cast<uint32_t>(descriptors.size());
+    Core::Write(out, descriptorCount);
 
     for (const RawDescriptorSet& descriptor : descriptors)
     {
         Core::Write(out, descriptor.index);
-        size_t nameLen = descriptor.name.size();
-        Core::Write(out, nameLen);
-        for (size_t i = 0; i < nameLen; ++i)
-        {
-            Core::Write(out, descriptor.name[i]);
-        }
 
-        WriteVariableAttributes(out, descriptor.rawAttributes);
+        uint32_t nameLen = static_cast<uint32_t>(descriptor.name.size());
+        Core::Write(out, nameLen);
+        if (nameLen > 0)
+            out.write(descriptor.name.data(), nameLen);
 
         uint32_t bindingCount = static_cast<uint32_t>(descriptor.bindings.size());
         Core::Write(out, bindingCount);
 
-		for (const RawDescriptorSetBinding& binding : descriptor.bindings)
-		{
-			Core::Write(out, binding.index);
+        for (const RawDescriptorSetBinding& binding : descriptor.bindings)
+        {
+            Core::Write(out, binding.index);
 
-            nameLen = binding.name.size();
-            Core::Write(out, nameLen);
-            for (size_t i = 0; i < nameLen; ++i)
-            {
-                Core::Write(out, binding.name[i]);
-            }
+            uint32_t bindingNameLen = static_cast<uint32_t>(binding.name.size());
+            Core::Write(out, bindingNameLen);
+            if (bindingNameLen > 0)
+                out.write(binding.name.data(), bindingNameLen);
 
-			Core::Write(out, binding.type);
-		    Core::Write(out, binding.dataSize);
-			Core::Write(out, binding.stage);
-			Core::Write(out, binding.count);
-		    Core::Write(out, binding.isBindlessArray);
-		    WriteVariableAttributes(out, binding.rawAttributes);
-		}
+            Core::Write(out, binding.type);
+            Core::Write(out, binding.dataSize);
+            Core::Write(out, binding.stage);
+            Core::Write(out, binding.count);
+            Core::Write(out, binding.isBindlessArray);
+            WriteVariableAttributes(out, binding.rawAttributes);
+        }
+
+        WriteVariableAttributes(out, descriptor.rawAttributes);
     }
 }
 
@@ -879,10 +915,10 @@ void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<Ra
         Core::Write(out, pushConstant.size);
         Core::Write(out, pushConstant.offset);
         Core::Write(out, pushConstant.stage);
-        WriteVariableAttributes(out, pushConstant.rawAttributes);
 
         uint32_t bindingsCount = static_cast<uint32_t>(pushConstant.bindings.size());
         Core::Write(out, bindingsCount);
+
         for (const RawPushConstantBinding& binding : pushConstant.bindings)
         {
             uint32_t bindingNameLen = static_cast<uint32_t>(binding.name.size());
@@ -895,6 +931,8 @@ void ShaderCompiler::WritePushConstants(std::ofstream& out, const std::vector<Ra
             Core::Write(out, binding.offset);
             WriteVariableAttributes(out, binding.rawAttributes);
         }
+
+        WriteVariableAttributes(out, pushConstant.rawAttributes);
     }
 }
 
@@ -933,9 +971,9 @@ void ShaderCompiler::WriteVertexBindings(std::ofstream& out, const std::vector<V
 
 void ShaderCompiler::ReadReflectionData(std::ifstream& in, ShaderData& bin, bool isGlobalLayout, bool usesGlobalLayout) const
 {
+    bin.rawAttributes = ReadRawAttributes(in);
     bin.vertexAttributes = ReadVertexAttributes(in);
     bin.vertexBindings = ReadVertexBindings(in);
-    bin.rawAttributes = ReadRawAttributes(in);
 
     if (!isGlobalLayout && usesGlobalLayout)
         return;
@@ -981,48 +1019,49 @@ std::vector<RawAttribute> ShaderCompiler::ReadRawAttributes(std::ifstream &in) c
 std::vector<RawDescriptorSet> ShaderCompiler::ReadDescriptors(std::ifstream& in) const
 {
     std::vector<RawDescriptorSet> descriptors{};
-	uint32_t descriptorCount;
+    uint32_t descriptorCount = 0;
 
-	Core::Read(in, descriptorCount);
+    Core::Read(in, descriptorCount);
+    descriptors.resize(descriptorCount);
 
-	descriptors.resize(descriptorCount);
-	for (uint32_t i = 0; i < descriptorCount; ++i)
-	{
-		Core::Read(in, descriptors[i].index);
-        size_t nameLen;
+    for (uint32_t i = 0; i < descriptorCount; ++i)
+    {
+        RawDescriptorSet& descriptor = descriptors[i];
+        Core::Read(in, descriptor.index);
+
+        uint32_t nameLen = 0;
         Core::Read(in, nameLen);
-        for (size_t k = 0; k < nameLen; ++k)
+        descriptor.name.resize(nameLen);
+        if (nameLen > 0)
+            in.read(descriptor.name.data(), nameLen);
+
+        uint32_t bindingCount = 0;
+        Core::Read(in, bindingCount);
+        descriptor.bindings.resize(bindingCount);
+
+        for (uint32_t j = 0; j < bindingCount; ++j)
         {
-            char nameChar;
-            Core::Read(in, nameChar);
-            descriptors[i].name += nameChar;
+            RawDescriptorSetBinding& binding = descriptor.bindings[j];
+            Core::Read(in, binding.index);
+
+            uint32_t bindingNameLen = 0;
+            Core::Read(in, bindingNameLen);
+            binding.name.resize(bindingNameLen);
+            if (bindingNameLen > 0)
+                in.read(binding.name.data(), bindingNameLen);
+
+            Core::Read(in, binding.type);
+            Core::Read(in, binding.dataSize);
+            Core::Read(in, binding.stage);
+            Core::Read(in, binding.count);
+            Core::Read(in, binding.isBindlessArray);
+            binding.rawAttributes = ReadRawAttributes(in);
         }
-	    descriptors[i].rawAttributes = ReadRawAttributes(in);
 
-		uint32_t bindingCount;
-		Core::Read(in, bindingCount);
-		descriptors[i].bindings.resize(bindingCount);
-		for (uint32_t j = 0; j < bindingCount; ++j)
-		{
-			Core::Read(in, descriptors[i].bindings[j].index);
+        descriptor.rawAttributes = ReadRawAttributes(in);
+    }
 
-            Core::Read(in, nameLen);
-            for (size_t k = 0; k < nameLen; ++k)
-            {
-                char nameChar;
-                Core::Read(in, nameChar);
-                descriptors[i].bindings[j].name += nameChar;
-            }
-
-			Core::Read(in, descriptors[i].bindings[j].type);
-            Core::Read(in, descriptors[i].bindings[j].dataSize);
-			Core::Read(in, descriptors[i].bindings[j].stage);
-			Core::Read(in, descriptors[i].bindings[j].count);
-		    Core::Read(in, descriptors[i].bindings[j].isBindlessArray);
-            descriptors[i].bindings[j].rawAttributes = ReadRawAttributes(in);
-		}
-	}
-	return descriptors;
+    return descriptors;
 }
 
 std::vector<RawPushConstant> ShaderCompiler::ReadPushConstants(std::ifstream& in) const
@@ -1033,23 +1072,25 @@ std::vector<RawPushConstant> ShaderCompiler::ReadPushConstants(std::ifstream& in
     std::vector<RawPushConstant> pushConstants(pushConstantCount);
     for (uint32_t i = 0; i < pushConstantCount; ++i)
     {
+        RawPushConstant& pushConstant = pushConstants[i];
+
         uint32_t nameLen = 0;
         Core::Read(in, nameLen);
-        pushConstants[i].name.resize(nameLen);
+        pushConstant.name.resize(nameLen);
         if (nameLen > 0)
-            in.read(pushConstants[i].name.data(), nameLen);
+            in.read(pushConstant.name.data(), nameLen);
 
-        Core::Read(in, pushConstants[i].size);
-        Core::Read(in, pushConstants[i].offset);
-        Core::Read(in, pushConstants[i].stage);
-        pushConstants[i].rawAttributes = ReadRawAttributes(in);
+        Core::Read(in, pushConstant.size);
+        Core::Read(in, pushConstant.offset);
+        Core::Read(in, pushConstant.stage);
 
         uint32_t bindingsCount = 0;
         Core::Read(in, bindingsCount);
-        pushConstants[i].bindings.resize(bindingsCount);
+        pushConstant.bindings.resize(bindingsCount);
+
         for (uint32_t j = 0; j < bindingsCount; ++j)
         {
-            RawPushConstantBinding& binding = pushConstants[i].bindings[j];
+            RawPushConstantBinding& binding = pushConstant.bindings[j];
 
             uint32_t bindingNameLen = 0;
             Core::Read(in, bindingNameLen);
@@ -1062,6 +1103,8 @@ std::vector<RawPushConstant> ShaderCompiler::ReadPushConstants(std::ifstream& in
             Core::Read(in, binding.offset);
             binding.rawAttributes = ReadRawAttributes(in);
         }
+
+        pushConstant.rawAttributes = ReadRawAttributes(in);
     }
 
     return pushConstants;

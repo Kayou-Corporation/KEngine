@@ -12,7 +12,7 @@ BEGIN_NAMESPACE_CORE
 
 Shader::~Shader()
 {
-    for (RawDescriptorSet desc : m_descriptors)
+    for (RawDescriptorSet& desc : m_descriptors)
         desc.bindings.clear();
 
     m_descriptors.clear();
