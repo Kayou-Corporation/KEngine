@@ -24,8 +24,11 @@ public:
 // Vulkan Setter:
     void SetHandle(vk::PushConstantRange range) { m_range = range; }
     void SetRawData(void* data) { rawData = data; }
+    void SetRawDataSize(uint32_t size) { rawDataSize = size; }
+    void SetVulkanConstants(const std::vector<VulkanConstant>& constants) { m_vkConstants = constants; }
 
 protected:
+    std::vector<VulkanConstant> m_vkConstants;
     vk::PushConstantRange m_range;
 };
 END_NAMESPACE_CORE

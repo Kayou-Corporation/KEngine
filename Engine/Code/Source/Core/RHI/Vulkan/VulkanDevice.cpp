@@ -936,11 +936,14 @@ DescriptorSetHandle VulkanDevice::CreateDescriptorSet(DescriptorSetLayoutHandle 
 	KSharedPtr<VulkanDescriptorSetLayout> RHIVulkanLayout = StaticCast<VulkanDescriptorSetLayout>(layout);
 	KSharedPtr<VulkanDescriptorPool> RHIVulkanPool = StaticCast<VulkanDescriptorPool>(pool);
 
-	std::vector<VulkanBinding> bindings = RHIVulkanLayout->GetAllBindings();
+	std::vector<VulkanBinding> bindings = RHIVulkanLayout->GetVulkanBindings();
 
-	RHIVulkanDescriptorSet->SetBindings(bindings);
-	const std::vector<Binding>& RHIShaderBindings = RHIVulkanLayout->GetShaderBindings();
-	RHIVulkanDescriptorSet->SetRHIBindings(RHIShaderBindings);
+	RHIVulkanDescriptorSet->SetRHIIndex(RHIVulkanLayout->GetIndex());
+	RHIVulkanDescriptorSet->SetRHIHasBoundless(RHIVulkanLayout->GetHasBoundless());
+	RHIVulkanDescriptorSet->SetRHIBindings(RHIVulkanLayout->GetBindings());
+	RHIVulkanDescriptorSet->SetRHIAttributes(RHIVulkanLayout->GetAttributes());
+
+	RHIVulkanDescriptorSet->SetVulkanBindings(bindings);
 
 	vk::DescriptorPool vkPool = RHIVulkanPool->GetHandle();
 	vk::DescriptorSetLayout vkLayout = RHIVulkanLayout->GetHandle();
@@ -985,7 +988,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 
 	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
 	vk::Buffer updateBuffer = StaticCast<VulkanBuffer>(RHIBuffer)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	for (const VulkanBinding& vulkanBinding : vulkanBindings)
 	{
@@ -1017,7 +1020,7 @@ void VulkanDevice::SetDescriptorSetBuffer(DescriptorSetHandle RHIDescriptorSet, 
 
 	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
 	vk::Buffer updateBuffer = StaticCast<VulkanBuffer>(RHIBuffer)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	for (const VulkanBinding& vulkanBinding : vulkanBindings)
 	{
@@ -1057,7 +1060,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, s
 	{
 		updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
 	}
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	vk::DescriptorType vkType = TranslateToVulkan(type);
 
@@ -1101,7 +1104,7 @@ void VulkanDevice::SetDescriptorSetImage(DescriptorSetHandle RHIDescriptorSet, u
 	{
 		updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
 	}
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	vk::DescriptorType vkType = TranslateToVulkan(type);
 
@@ -1138,7 +1141,7 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 
 	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
 	vk::Sampler updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	for (const VulkanBinding& vulkanBinding : vulkanBindings)
 	{
@@ -1168,7 +1171,7 @@ void VulkanDevice::SetDescriptorSetSampler(DescriptorSetHandle RHIDescriptorSet,
 
 	vk::DescriptorSet descriptorSet = RHIVulkanDescriptorSet->GetHandle();
 	vk::Sampler updateSampler = StaticCast<VulkanSampler>(RHISampler)->GetHandle();
-	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetAllBindings();
+	std::vector<VulkanBinding> vulkanBindings = RHIVulkanDescriptorSet->GetVulkanBindings();
 
 	for (const VulkanBinding& vulkanBinding : vulkanBindings)
 	{
@@ -1199,25 +1202,24 @@ PushConstantHandle VulkanDevice::CreatePushConstant(PushConstantLayoutHandle lay
 
 	KSharedPtr<VulkanPushConstantLayout> RHIVulkanLayout = StaticCast<VulkanPushConstantLayout>(layout);
 
-	const std::vector<VulkanConstant>& vkConstants = RHIVulkanLayout->GetAllConstants();
-	const std::vector<PushConstantBinding> bindings = RHIVulkanLayout->GetBindings();
+	const std::vector<VulkanConstant>& vkConstants = RHIVulkanLayout->GetVulkanConstants();
+	const std::vector<RawPushConstantBinding>& bindings = RHIVulkanLayout->GetConstants();
 
-	std::vector<PushConstantRange> pushConstants;
 	uint32_t totalSize = 0;
 	for (uint32_t i = 0; i < vkConstants.size(); ++i)
 	{
-		PushConstantRange pushConstant;
-		pushConstant.constantName = vkConstants[i].constantName;
-		pushConstant.constantSize = vkConstants[i].size;
-		pushConstant.constantOffset = vkConstants[i].offset;
-		pushConstant.constantType = bindings[i].type;
-		pushConstants.push_back(pushConstant);
-
 		totalSize += vkConstants[i].size;
 	}
 
-	RHIVulkanPushConstant->SetTotalSize(totalSize);
-	RHIVulkanPushConstant->SetRange(pushConstants);
+	RHIVulkanPushConstant->SetRHIName(RHIVulkanLayout->GetName());
+	RHIVulkanPushConstant->SetRHISize(totalSize);
+	RHIVulkanPushConstant->SetRHIOffset(0);
+	RHIVulkanPushConstant->SetRHIStage(RHIVulkanLayout->GetStage());
+	RHIVulkanPushConstant->SetRHIConstants(bindings);
+	RHIVulkanPushConstant->SetRHIAttributes(RHIVulkanLayout->GetAttributes());
+
+	RHIVulkanPushConstant->SetVulkanConstants(vkConstants);
+	RHIVulkanPushConstant->SetHandle(RHIVulkanLayout->GetHandle());
 
 	return RHIVulkanPushConstant;
 }
@@ -1225,16 +1227,21 @@ PushConstantHandle VulkanDevice::CreatePushConstant(PushConstantLayoutHandle lay
 void VulkanDevice::DestroyPushConstant(PushConstantHandle pushConstant)
 {
 	KSharedPtr<VulkanPushConstant> RHIVulkanPushConstant = StaticCast<VulkanPushConstant>(pushConstant);
-	RHIVulkanPushConstant->SetRange({});
-	RHIVulkanPushConstant->SetTotalSize(0);
+	RHIVulkanPushConstant->SetRHIAttributes({});
+	RHIVulkanPushConstant->SetRHISize(0);
+	RHIVulkanPushConstant->SetRHIOffset(0);
+	RHIVulkanPushConstant->SetRHIStage(ShaderStage::All);
+	RHIVulkanPushConstant->SetVulkanConstants({});
 	RHIVulkanPushConstant->SetRawData(nullptr);
+	RHIVulkanPushConstant->SetHandle({});
+
 }
 
 void VulkanDevice::SetPushConstant(PushConstantHandle pushConstant, void *data, uint32_t size)
 {
 	KSharedPtr<VulkanPushConstant> RHIVulkanPushConstant = StaticCast<VulkanPushConstant>(pushConstant);
 	RHIVulkanPushConstant->SetRawData(data);
-	RHIVulkanPushConstant->SetTotalSize(size);
+	RHIVulkanPushConstant->SetRawDataSize(size);
 }
 
 // -------------- Pipeline Layout -------------- //

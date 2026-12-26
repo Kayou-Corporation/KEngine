@@ -19,6 +19,7 @@ public:
     KAPI uint32_t GetOffset() const { return m_offset; }
     KAPI ShaderStage GetStage() const { return m_stage; }
     KAPI void* GetRawData() const { return rawData; }
+    KAPI uint32_t GetRawDataSize() const { return rawDataSize; }
 
     KAPI const std::vector<RawPushConstantBinding>& GetConstants() const {return m_constants;}
     KAPI const std::vector<RawAttribute>& GetAttributes() const { return m_attributes; }
@@ -29,6 +30,7 @@ protected:
     uint32_t m_offset = 0;
     ShaderStage m_stage = ShaderStage::All;
     void* rawData = nullptr;
+    uint32_t rawDataSize = 0;
 
     std::vector<RawPushConstantBinding> m_constants;
     std::vector<RawAttribute> m_attributes;
